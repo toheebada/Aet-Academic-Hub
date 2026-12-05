@@ -55,7 +55,7 @@
     btn.title = 'Download all'; btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = RING + ICON + '<span class="da-n"></span>';
     var pop = document.createElement('div'); pop.className = 'da-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Download all files');
-    pop.innerHTML = '<b></b><p>Each file downloads as a normal PDF. If your phone asks, tap Allow.</p><div class="da-row"><button type="button" class="da-no">Cancel</button><button type="button" class="da-go">Download</button></div>';
+    pop.innerHTML = '<b></b><p>Each file downloads as a normal file. If your phone asks, tap Allow.</p><div class="da-row"><button type="button" class="da-no">Cancel</button><button type="button" class="da-go">Download</button></div>';
     var status = document.createElement('div'); status.className = 'da-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
     head.appendChild(btn); head.appendChild(pop);
     head.parentNode.insertBefore(status, head.nextSibling);
