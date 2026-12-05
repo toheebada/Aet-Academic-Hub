@@ -21,7 +21,7 @@
   function size(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
 
   function niceTitle(name) {
-    return String(name).replace(/\.pdf$/i, '').replace(/[_]+/g, ' ')
+    return String(name).replace(/\.(pdf|docx?|pptx?)$/i, '').replace(/[_]+/g, ' ')
       .replace(/\s*\(\d+\)\s*$/, '').replace(/\s*[-–]\s*copy$/i, '')
       .replace(/\s+/g, ' ').trim().slice(0, 120);
   }
@@ -58,13 +58,28 @@
   function body() { return document.getElementById('cp-body'); }
   function $(sel) { var b = body(); return b && b.querySelector(sel); }
 
+  var OFFICE = {
+    pdf: 'application/pdf', doc: 'application/msword',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ppt: 'application/vnd.ms-powerpoint',
+    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  };
+  function extOf(name) { var m = /\.(pdf|docx?|pptx?)$/i.exec(name); return m ? m[1].toLowerCase() : ''; }
+
   async function checkOne(file) {
-    if (!/\.pdf$/i.test(file.name)) return 'Not a PDF.';
+    var ext = extOf(file.name);
+    if (!ext) return 'Only PDF, Word or PowerPoint files.';
     if (file.size < 1) return 'File is empty.';
     if (file.size > MAX_BYTES) return 'Bigger than 50 MB. Compress it first.';
     try {
       var head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
-      if (new TextDecoder('latin1').decode(head).indexOf('%PDF-') === -1) return 'Does not look like a real PDF.';
+      if (ext === 'pdf') {
+        if (new TextDecoder('latin1').decode(head).indexOf('%PDF-') === -1) return 'Does not look like a real PDF.';
+      } else if (ext === 'docx' || ext === 'pptx') {
+        if (!(head[0] === 0x50 && head[1] === 0x4B)) return 'Does not look like a real ' + (ext === 'docx' ? 'Word' : 'PowerPoint') + ' file.';
+      } else {
+        if (!(head[0] === 0xD0 && head[1] === 0xCF && head[2] === 0x11 && head[3] === 0xE0)) return 'Does not look like a real ' + (ext === 'doc' ? 'Word' : 'PowerPoint') + ' file.';
+      }
     } catch (e) {}
     return '';
   }
@@ -112,9 +127,9 @@
   function enhance() {
     var input = $('#cp-file');
     if (!input || input.getAttribute('data-rp')) return;
-    input.setAttribute('data-rp', '1'); input.multiple = true;
-    var lab = body().querySelector('label[for="cp-file"]'); if (lab) lab.textContent = 'PDF files (you can pick many)';
-    var help = input.nextElementSibling; if (help && help.className === 'cp-help') help.textContent = 'PDF only, up to 50MB each. Hold and select several files to send them together.';
+    input.setAttribute('data-rp', '1'); input.multiple = true; input.accept = '.pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation';
+    var lab = body().querySelector('label[for="cp-file"]'); if (lab) lab.textContent = 'Files (PDF, Word or PowerPoint, pick many)';
+    var help = input.nextElementSibling; if (help && help.className === 'cp-help') help.textContent = 'PDF, Word or PowerPoint, up to 50MB each. Hold and select several files to send them together.';
     var box = document.createElement('div'); box.id = 'rp-box'; input.insertAdjacentElement('afterend', box);
     if (help) box.insertAdjacentElement('afterend', help);
 
@@ -205,7 +220,7 @@
     var started = await call(payload);
     if (!started.ok) return why(started, 'Could not start the upload.');
     var up;
-    try { up = await supabaseClient.storage.from('pending-uploads').uploadToSignedUrl(started.data.path, started.data.uploadToken, r.file, { contentType: 'application/pdf' }); }
+    try { up = await supabaseClient.storage.from('pending-uploads').uploadToSignedUrl(started.data.path, started.data.uploadToken, r.file, { contentType: OFFICE[extOf(r.file.name)] || 'application/pdf' }); }
     catch (e) { up = { error: e }; }
     if (up.error) { await call({ action: 'cancel', uploadId: started.data.uploadId }); return 'The upload did not go through.'; }
     var fin = await call({ action: 'finish', uploadId: started.data.uploadId });
