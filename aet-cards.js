@@ -56,11 +56,14 @@
     if (!title) return;
     var t = squash(title.textContent), d = detail ? squash(detail.textContent) : '';
     // hide a description that only repeats the title or says nothing
-    if (detail && (!d || d.indexOf(t) > -1 || /^pdf(academicresource|studymaterial)?$/.test(d))) detail.classList.add('ac-hide');
-    var meta = document.createElement('div'); meta.className = 'ac-meta'; meta.textContent = kind === 'past-questions' ? 'Past question · PDF' : 'PDF';
-    (detail && !detail.classList.contains('ac-hide') ? detail : title).insertAdjacentElement('afterend', meta);
+    if (detail && (!d || d.indexOf(t) > -1 || /^(pdf|powerpoint|word)(academicresource|studymaterial)?$/.test(d))) detail.classList.add('ac-hide');
     var a = card.querySelector('a[data-track="open-pdf"]');
-    if (a && a.href) fetchSize(a.href, function (n) { meta.textContent = (kind === 'past-questions' ? 'Past question · PDF · ' : 'PDF · ') + fmt(n); });
+    var real = a ? (a.getAttribute('data-src') || a.href) : '';
+    var vm = /officeapps\.live\.com.*[?&]src=([^&]+)/.exec(real); if (vm) real = decodeURIComponent(vm[1]);
+    var fm = /\.(pptx?)$/i.test(real.split('?')[0]) ? 'PowerPoint' : /\.(docx?)$/i.test(real.split('?')[0]) ? 'Word' : 'PDF';
+    var meta = document.createElement('div'); meta.className = 'ac-meta'; meta.textContent = kind === 'past-questions' ? 'Past question · ' + fm : fm;
+    (detail && !detail.classList.contains('ac-hide') ? detail : title).insertAdjacentElement('afterend', meta);
+    if (real) fetchSize(real, function (n) { meta.textContent = (kind === 'past-questions' ? 'Past question · ' + fm + ' · ' : fm + ' · ') + fmt(n); });
   }
 
   // ---------- search and sort ----------
