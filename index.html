@@ -7842,7 +7842,7 @@ initContribAdmin();
     return String(name).replace(/\.(pdf|docx?|pptx?)$/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
   }
   function $(id) { return document.getElementById(id); }
-  function isPdf(f) { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); }
+  function isPdf(f) { return /\.(pdf|docx?|pptx?)$/i.test(f.name); }function isPdf(f) { return /\.(pdf|docx?|pptx?)$/i.test(f.name); }
 
   // Allow picking many files + keep a small note under the file box
   function ensure() {
