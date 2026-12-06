@@ -5006,13 +5006,13 @@ await showAdminCourseManagement();
       margin-top:20px;
       font-weight:600;
     ">
-      PDF File
+      File (PDF, Word or PowerPoint)
     </label>
 
     <input
       id="admin-resource-file"
       type="file"
-      accept="application/pdf,.pdf"
+      accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation"
       style="
         width:100%;
         margin-top:8px;
@@ -5787,7 +5787,7 @@ await showAdminCourseManagement();
       ) {
 
         statusText.textContent =
-          'Please fill all fields and select a PDF.';
+          'Please fill all fields and select a file.';
 
         statusText.style.color =
           '#b91c1c';
@@ -5795,13 +5795,10 @@ await showAdminCourseManagement();
         return;
       }
 
-      if (
-        file.type !== 'application/pdf' &&
-        !file.name.toLowerCase().endsWith('.pdf')
-      ) {
+      if (!/\.(pdf|docx?|pptx?)$/i.test(file.name)) {
 
         statusText.textContent =
-          'Only PDF files are allowed.';
+          'Only PDF, Word or PowerPoint files are allowed.';
 
         statusText.style.color =
           '#b91c1c';
@@ -5865,7 +5862,7 @@ await showAdminCourseManagement();
           filePath,
           file,
           {
-            contentType: 'application/pdf',
+            contentType: ({pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'})[String(file.name).split('.').pop().toLowerCase()] || 'application/pdf',
             upsert: false
           }
         );
@@ -7079,9 +7076,9 @@ function initContributePage() {
         <label class="cp-label" for="cp-note">Note to AET <em>(optional)</em></label>
         <textarea id="cp-note" class="cp-input" maxlength="300" rows="2" placeholder="Anything AET should know about this file"></textarea>
 
-        <label class="cp-label" for="cp-file">PDF file</label>
-        <input id="cp-file" class="cp-file" type="file" accept="application/pdf,.pdf">
-        <p class="cp-help">PDF only, up to 50MB. Too big? Compress it first on ilovepdf.com.</p>
+        <label class="cp-label" for="cp-file">File</label>
+        <input id="cp-file" class="cp-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+        <p class="cp-help">PDF, Word or PowerPoint, up to 50MB.</p>
 
         <div id="cp-msg" class="cp-msg" role="status" aria-live="polite"></div>
         <button type="submit" id="cp-send" class="cp-send">Send for review</button>
@@ -7103,12 +7100,12 @@ function initContributePage() {
 
   async function checkFile(file) {
     if (!file) return 'Choose a PDF file to send.';
-    if (!/\.pdf$/i.test(file.name)) return 'Only PDF files are allowed.';
+    if (!/\.(pdf|docx?|pptx?)$/i.test(file.name)) return 'Only PDF, Word or PowerPoint files are allowed.';
     if (file.size < 1) return 'That file looks empty.';
     if (file.size > MAX_BYTES) return 'This PDF is larger than 50MB. Compress it first (for example on ilovepdf.com) and try again.';
     try {
       const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
-      if (!new TextDecoder('latin1').decode(head).includes('%PDF-')) return 'This file does not look like a real PDF. Please choose another file.';
+      if (/\.pdf$/i.test(file.name) && !new TextDecoder('latin1').decode(head).includes('%PDF-')) return 'This file does not look like a real PDF. Please choose another file.';
     } catch (error) { /* the server checks again */ }
     return '';
   }
@@ -7153,7 +7150,7 @@ function initContributePage() {
     let upload;
     try {
       upload = await supabaseClient.storage.from('pending-uploads')
-        .uploadToSignedUrl(started.data.path, started.data.uploadToken, file, { contentType: 'application/pdf' });
+        .uploadToSignedUrl(started.data.path, started.data.uploadToken, file, { contentType: ({pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'})[String(file.name).split('.').pop().toLowerCase()] || 'application/pdf' });
     } catch (error) {
       upload = { error };
     }
@@ -7842,7 +7839,7 @@ initContribAdmin();
   var MAX_FILES = 25, MAX_BYTES = 50 * 1024 * 1024;
 
   function nice(name) {
-    return String(name).replace(/\.pdf$/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
+    return String(name).replace(/\.(pdf|docx?|pptx?)$/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
   }
   function $(id) { return document.getElementById(id); }
   function isPdf(f) { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); }
@@ -7914,7 +7911,7 @@ initContribAdmin();
     if (!levelSel.value || !courseSel.value) { setStatus('Pick the level and the course first.', '#b91c1c'); return; }
     if (files.length > MAX_FILES) { setStatus('Pick at most ' + MAX_FILES + ' files at a time.', '#b91c1c'); return; }
     var bad = files.filter(function (f) { return !isPdf(f); });
-    if (bad.length) { setStatus('Only PDF files are allowed. Remove: ' + bad.map(function (f) { return f.name; }).join(', '), '#b91c1c'); return; }
+    if (bad.length) { setStatus('Only PDF, Word or PowerPoint files are allowed. Remove: ' + bad.map(function (f) { return f.name; }).join(', '), '#b91c1c'); return; }
     var big = files.filter(function (f) { return f.size > MAX_BYTES; });
     if (big.length) { setStatus('Too large (over 50MB), compress first: ' + big.map(function (f) { return f.name; }).join(', '), '#b91c1c'); return; }
 
@@ -7931,7 +7928,7 @@ initContribAdmin();
       var safe = file.name.replace(/\s+/g, ' ').replace(/[^\w.\- ]/g, '').trim();
       var path = levelName + '/' + courseCode + '/' + safe;
       try {
-        var up = await supabaseClient.storage.from('academic-resources').upload(path, file, { contentType: 'application/pdf', upsert: false });
+        var up = await supabaseClient.storage.from('academic-resources').upload(path, file, { contentType: ({pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'})[String(file.name).split('.').pop().toLowerCase()] || 'application/pdf', upsert: false });
         if (up.error) { failed.push(file.name + ' (' + up.error.message + ')'); continue; }
         var row = { course_id: courseId, title: title, type: type, file_path: path, description: title + ' - ' + courseCode, published: true };
         if (topic) row.topic = topic;
