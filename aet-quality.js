@@ -227,6 +227,7 @@
   /* ---------------------------------------------------------------
      2) COURSE CHECK PANEL
      --------------------------------------------------------------- */
+  var ex = { missing: null, drafts: [], seen: [], running: false, stop: false, msg: '', more: 0 };
   var cs = { courseId: '', stats: null, flags: [], running: false, stop: false, msg: '', progress: 0, loading: false };
   var panel = h('div', { id: 'aq-panel', class: 'aq-panel' });
 
@@ -240,6 +241,8 @@
       var r = await api({ action: 'list_flags', courseId: id });
       if (courseId() !== id) return;
       cs.stats = { total: r.total, checked: r.checked, pending: r.pending }; cs.flags = r.flags || []; cs.msg = '';
+      try { var c = await api({ action: 'explain_count', courseId: id }); ex.missing = c.missing; } catch (e) { ex.missing = null; }
+      if (cs.courseId === id && ex.courseId !== id) { ex.courseId = id; ex.drafts = []; ex.seen = []; ex.msg = ''; }
     } catch (e) { cs.msg = e.message; cs.stats = null; cs.flags = []; }
     cs.loading = false; draw();
   }
@@ -295,6 +298,64 @@
     return card;
   }
 
+
+  async function writeMore() {
+    var id = courseId(); if (!id || ex.running) return;
+    ex.running = true; ex.stop = false; ex.msg = ''; draw();
+    var target = ex.drafts.length + 18, retries = 0;
+    try {
+      while (!ex.stop && ex.drafts.length < target) {
+        var r;
+        try { r = await api({ action: 'explain_draft', courseId: id, limit: 6, skipIds: ex.seen }); retries = 0; }
+        catch (e) { if (retries < 2) { retries++; await sleep(8000); continue; } throw e; }
+        ex.seen = ex.seen.concat(r.seenIds || []); ex.drafts = ex.drafts.concat((r.drafts || []).map(function (d) { d.keep = true; return d; }));
+        ex.more = r.remaining; draw();
+        if (!(r.seenIds || []).length || !r.remaining) break;
+        await sleep(1500);
+      }
+    } catch (e) { ex.msg = e.message + ' Click again to continue.'; }
+    ex.running = false; draw();
+  }
+  async function saveDrafts() {
+    var items = ex.drafts.filter(function (d) { return d.keep && String(d.explanation).trim(); }).map(function (d) { return { id: d.id, explanation: d.explanation }; });
+    if (!items.length) return;
+    ex.running = true; draw();
+    try {
+      var saved = 0;
+      for (var i = 0; i < items.length; i += 50) saved += (await api({ action: 'explain_save', items: items.slice(i, i + 50) })).saved;
+      ex.drafts = ex.drafts.filter(function (d) { return !d.keep; });
+      ex.missing = Math.max(0, (ex.missing || 0) - saved);
+      say(saved + ' explanation' + (saved === 1 ? '' : 's') + ' saved. Students see them after the quiz.');
+      refreshList();
+    } catch (e) { ex.msg = e.message; }
+    ex.running = false; draw();
+  }
+  function explainView() {
+    if (ex.missing == null) return null;
+    var box = h('div', { class: 'aq-card' }, h('p', { class: 'aq-q', text: 'Explanations' }));
+    if (!ex.missing && !ex.drafts.length) return add(box, h('p', { class: 'aq-note', text: 'Every question in this course has an explanation.' })) || box;
+    add(box, h('p', { class: 'aq-note', text: ex.missing + ' question' + (ex.missing === 1 ? ' has' : 's have') + ' no "Why:" note. The AI writes a draft, you read it, edit if needed, and save. Nothing goes live until you save.' }));
+    if (ex.running) add(box, h('p', { class: 'aq-note', text: 'Working... ' + ex.drafts.length + ' drafted.' }), h('button', { type: 'button', class: 'aq-btn sm alt', text: 'Stop', onclick: function () { ex.stop = true; } }));
+    else {
+      var row = h('div', { class: 'aq-row' });
+      var canMore = ex.seen.length === 0 || ex.more > 0;
+      if (canMore) row.appendChild(h('button', { type: 'button', class: 'aq-btn sm', text: ex.drafts.length ? 'Write more' : 'Write explanations', onclick: writeMore }));
+      var n = ex.drafts.filter(function (d) { return d.keep; }).length;
+      if (ex.drafts.length) row.appendChild(h('button', { type: 'button', class: 'aq-btn sm', text: 'Save ' + n + ' ticked', disabled: !n, onclick: saveDrafts }));
+      add(box, row);
+    }
+    if (ex.msg) add(box, h('div', { class: 'aq-err', text: ex.msg }));
+    ex.drafts.forEach(function (d) {
+      var ta = h('textarea', { rows: '2', style: 'width:100%;box-sizing:border-box;border:1.5px solid #cfd3e6;border-radius:10px;padding:8px;font:inherit;font-size:13.5px;margin-top:6px' });
+      ta.value = d.explanation; ta.addEventListener('input', function () { d.explanation = ta.value; });
+      var cb = h('input', { type: 'checkbox', style: 'width:18px;height:18px;flex:none;margin-top:2px' }); cb.checked = d.keep;
+      cb.addEventListener('change', function () { d.keep = cb.checked; draw(); });
+      add(box, h('div', { class: 'aq-card' }, h('label', { style: 'display:flex;gap:8px;align-items:flex-start;cursor:pointer' }, cb, h('p', { class: 'aq-q', style: 'margin:0', text: short(d.question_text, 160) })),
+        h('div', { class: 'aq-opt ai' }, h('b', { text: 'Answer:', style: 'width:auto' }), h('span', { text: L[d.correct_option] + '. ' + d.options[d.correct_option] })), ta));
+    });
+    return box;
+  }
+
   function draw() {
     panel.textContent = '';
     var id = courseId();
@@ -315,6 +376,8 @@
       if (cs.flags.length) add(panel, h('p', { class: 'aq-note', text: cs.flags.length + ' to look at. The AI only suggests, you decide.' }), cs.flags.map(flagCard));
       else if (s.checked) add(panel, h('p', { class: 'aq-note', text: 'No problems found in the checked questions.' }));
     }
+    if (s && !cs.running) add(panel, explainView());
+    else if (s && cs.running) { /* explanations hidden while a check runs */ }
   }
 
   function inject() {
