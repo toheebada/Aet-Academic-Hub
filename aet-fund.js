@@ -9,7 +9,7 @@
   /* ---------- CONFIG: change only this block ---------- */
   var ACTIVE   = true;
   var GOAL     = 45000;            // naira
-  var RAISED   = 0;                // naira, update by hand as money comes in
+  var RAISED   = 16000;                // naira, update by hand as money comes in
   var ENDS     = '2027-01-06';     // bar hides itself after this date
   var BANK     = 'OPay';
   var ACCOUNT  = '8050804036';
