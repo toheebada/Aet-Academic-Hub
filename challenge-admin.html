@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Challenge admin</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f7f8fc;color:#11152b;line-height:1.5}
+  header{background:#080b63;color:#fff;padding:16px;text-align:center;font-weight:700}
+  main{max-width:560px;margin:0 auto;padding:14px}
+  .card{background:#fff;border:1px solid #e7e9f1;border-radius:16px;padding:16px;margin-bottom:12px}
+  h2{font-size:17px;margin:0 0 8px} .muted{color:#6d7185;font-size:13px} .big{font-size:22px;font-weight:700;color:#080b63}
+  label{display:block;font-size:12px;font-weight:700;margin:8px 0 3px}
+  input{width:100%;padding:11px;border:1px solid #c9cde0;border-radius:9px;font-size:16px;font-family:inherit}
+  button{padding:10px 14px;margin:8px 6px 0 0;border-radius:10px;border:1px solid #080b63;background:#080b63;color:#fff;font-weight:700;font-family:inherit;cursor:pointer}
+  button.alt{background:#fff;color:#080b63}
+  .person{border-top:1px solid #e7e9f1;padding:10px 0;overflow-wrap:anywhere}
+  .person button{padding:6px 10px;font-size:12px}
+  .msg{position:sticky;bottom:8px;background:#fff7cc;border-radius:10px;padding:10px 12px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>E-Test Challenge: Admin</header>
+<main>
+<form class="card" id="login">
+  <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+  <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+  <button>Log in</button>
+</form>
+
+<div id="app" hidden>
+  <div class="card">
+    <div class="big" id="totals"></div>
+    <div class="muted" id="status"></div>
+    <label for="deadline">Registration deadline</label><input id="deadline" type="datetime-local">
+    <button id="openReg">Save and open</button><button class="alt" id="closeReg">Close registration</button>
+  </div>
+
+  <form class="card" id="editor" hidden>
+    <h2 id="editorTitle"></h2>
+    <label for="full_name">Full name</label><input id="full_name">
+    <label for="matric_no">Matric number</label><input id="matric_no">
+    <label for="phone">Phone</label><input id="phone" type="tel">
+    <label for="pemail">Email</label><input id="pemail" type="email">
+    <label for="department">Department</label><input id="department">
+    <label for="faculty">School / Faculty</label><input id="faculty">
+    <div id="newPass"><label for="password">Password for the student</label><input id="password"></div>
+    <button>Save</button><button type="button" class="alt" id="cancel">Cancel</button>
+  </form>
+
+  <div class="card">
+    <button id="add">Add late student</button><button class="alt" id="csv">Download list</button><button class="alt" id="refresh">Refresh</button>
+    <label for="search">Search name, number, matric or phone</label><input id="search">
+    <div id="people"></div>
+  </div>
+</div>
+<div class="msg" id="msg" hidden></div>
+</main>
+<script>
+(function () {
+  var API = "https://mhypbnstjyzfcnohdkse.supabase.co/functions/v1/comp-admin";
+  var $ = function (id) { return document.getElementById(id); };
+  var token = sessionStorage.getItem("comp-admin") || "", people = [], editing = null, timer;
+  var FIELDS = ["full_name", "matric_no", "phone", "email", "department", "faculty"];
+  var box = function (f) { return $(f === "email" ? "pemail" : f); };
+
+  function say(t) { $("msg").textContent = t; $("msg").hidden = !t; clearTimeout(timer); timer = setTimeout(function () { $("msg").hidden = true; }, 6000); }
+  function view(inside) { $("login").hidden = inside; $("app").hidden = !inside; }
+  function call(body) {
+    var h = { "Content-Type": "application/json" };
+    if (token) h.Authorization = "Bearer " + token;
+    return fetch(API, { method: "POST", headers: h, body: JSON.stringify(body) }).then(function (r) {
+      return r.json().then(function (d) {
+        if (r.status === 401) { token = ""; sessionStorage.removeItem("comp-admin"); view(false); }
+        if (!r.ok) throw new Error(d.error || "Something went wrong");
+        return d;
+      });
+    });
+  }
+  function fail(e) { say(e instanceof TypeError ? "No reply from the server" : e.message); }
+
+  function load() {
+    return call({ action: "overview" }).then(function (d) {
+      view(true); people = d.people;
+      var paid = people.filter(function (p) { return p.status === "paid"; }).length;
+      var waiting = people.filter(function (p) { return p.status === "pending"; }).length;
+      $("totals").textContent = paid + " paid · " + waiting + " unpaid tries";
+      var live = d.open && d.deadline && new Date(d.deadline) > new Date();
+      $("status").textContent = "Registration is " + (live ? "OPEN until " + new Date(d.deadline).toLocaleString() : "CLOSED");
+      if (d.deadline) {
+        var t = new Date(d.deadline); t.setMinutes(t.getMinutes() - t.getTimezoneOffset());
+        $("deadline").value = t.toISOString().slice(0, 16);
+      }
+      draw();
+    }).catch(fail);
+  }
+
+  function button(label, fn) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "alt"; b.textContent = label; b.onclick = fn; return b;
+  }
+  function draw() {
+    var q = $("search").value.trim().toLowerCase(); $("people").textContent = "";
+    people.filter(function (p) {
+      return !q || [p.reg_no, p.full_name, p.matric_no, p.phone].join(" ").toLowerCase().indexOf(q) > -1;
+    }).forEach(function (p) {
+      var d = document.createElement("div"); d.className = "person";
+      var a = document.createElement("strong"), m = document.createElement("div");
+      a.textContent = (p.reg_no || "No number") + " · " + p.full_name;
+      m.className = "muted";
+      m.textContent = [p.status === "pending" ? "UNPAID" : p.status.toUpperCase(), p.matric_no, p.phone, p.department, p.added_by_admin ? "added by admin" : ""].filter(Boolean).join(" · ");
+      d.append(a, m);
+      d.append(button("Fix details", function () { open(p); }));
+      d.append(button("Reset password", function () {
+        var pw = prompt("New password for " + p.full_name + " (at least 6 characters)");
+        if (pw) call({ action: "password", id: p.id, password: pw }).then(function () { say("Password changed"); }).catch(fail);
+      }));
+      if (p.status !== "pending") d.append(button(p.status === "disabled" ? "Enable" : "Disable", function () {
+        var off = p.status !== "disabled";
+        if (confirm((off ? "Disable " : "Enable ") + p.full_name + "?")) call({ action: "access", id: p.id, disabled: off }).then(load).catch(fail);
+      }));
+      $("people").append(d);
+    });
+  }
+
+  function open(p) {
+    editing = p;
+    $("editor").hidden = false; $("newPass").hidden = !!p;
+    $("editorTitle").textContent = p ? "Fix details" : "Add late student (collect ₦500 first)";
+    FIELDS.forEach(function (f) { box(f).value = p ? p[f] : ""; });
+    $("password").value = "";
+    $("editor").scrollIntoView();
+  }
+
+  $("login").onsubmit = function (e) {
+    e.preventDefault(); token = "";
+    call({ action: "login", email: $("email").value, password: $("pass").value }).then(function (d) {
+      token = d.token; sessionStorage.setItem("comp-admin", token); $("pass").value = ""; return load();
+    }).catch(fail);
+  };
+  function saveDeadline(isOpen) {
+    var v = $("deadline").value;
+    call({ action: "deadline", open: isOpen, deadline: v ? new Date(v).toISOString() : "" })
+      .then(function () { say("Saved"); return load(); }).catch(fail);
+  }
+  $("openReg").onclick = function () { saveDeadline(true); };
+  $("closeReg").onclick = function () { if (confirm("Close registration now?")) saveDeadline(false); };
+  $("add").onclick = function () { open(null); };
+  $("cancel").onclick = function () { $("editor").hidden = true; };
+  $("refresh").onclick = load;
+  $("search").oninput = draw;
+  $("editor").onsubmit = function (e) {
+    e.preventDefault();
+    var body = editing ? { action: "edit", id: editing.id } : { action: "add", password: $("password").value };
+    FIELDS.forEach(function (f) { body[f] = box(f).value; });
+    call(body).then(function (r) {
+      $("editor").hidden = true; say(r.reg_no ? "Added: " + r.reg_no : "Saved"); return load();
+    }).catch(fail);
+  };
+  $("csv").onclick = function () {
+    var cols = ["reg_no", "full_name", "matric_no", "phone", "email", "department", "faculty", "status"];
+    var cell = function (v) { v = String(v || ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var rows = [cols.join(",")].concat(people.map(function (p) { return cols.map(function (c) { return cell(p[c]); }).join(","); }));
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+    a.download = "challenge-participants.csv"; a.click();
+  };
+  if (token) load();
+})();
+</script>
+</body>
+</html>
