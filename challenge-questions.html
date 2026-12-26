@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Challenge questions</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f7f8fc;color:#11152b;line-height:1.5}
+  header{background:#080b63;color:#fff;padding:16px;text-align:center;font-weight:700} header a{color:#ffd21c;display:block;font-size:13px}
+  main{max-width:600px;margin:0 auto;padding:14px}
+  .card{background:#fff;border:1px solid #e7e9f1;border-radius:16px;padding:16px;margin-bottom:12px}
+  label{display:block;font-size:12px;font-weight:700;margin:8px 0 3px} .muted{color:#6d7185;font-size:13px}
+  input,select,textarea{width:100%;padding:11px;border:1px solid #c9cde0;border-radius:9px;font-size:16px;font-family:inherit;background:#fff}
+  textarea{min-height:220px;font-size:13px;font-family:monospace}
+  button{padding:11px 14px;margin:10px 6px 0 0;border-radius:10px;border:1px solid #080b63;background:#080b63;color:#fff;font-weight:700;font-family:inherit;cursor:pointer}
+  button.alt{background:#fff;color:#080b63}
+  .q{border-top:1px solid #e7e9f1;padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+  .right{font-weight:700;color:#0a6b3d} .bad{background:#fdecec;border-radius:10px;padding:10px 12px;font-size:14px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="challenge-admin.html">Back to admin</a>Question bank</header>
+<main>
+<div class="card" id="need" hidden>Log in on the <a href="challenge-admin.html">admin page</a> first, then come back here.</div>
+<div id="app" hidden>
+  <div class="card">
+    <label for="course">Course</label><select id="course"></select>
+    <p class="muted" id="have"></p>
+    <button class="alt" id="view">See saved questions</button>
+    <label for="paste">Paste the whole file for this course</label>
+    <textarea id="paste" placeholder="Q: What is 2 + 3?&#10;A) 4&#10;B) 5&#10;C) 6&#10;D) 7&#10;Answer: B&#10;Why: 2 + 3 gives 5."></textarea>
+    <button id="check">Check</button><button id="save" hidden>Save to course</button>
+  </div>
+  <div class="card" id="result" hidden><div id="summary"></div><div id="list"></div></div>
+</div>
+</main>
+<script>
+(function () {
+  var API = "https://mhypbnstjyzfcnohdkse.supabase.co/functions/v1/comp-admin";
+  var $ = function (id) { return document.getElementById(id); };
+  var token = sessionStorage.getItem("comp-admin"), rounds = [];
+  function need() { $("need").hidden = false; $("app").hidden = true; }
+  function call(body) {
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (r.status === 401) need(); if (!r.ok) throw new Error(d.error || "Something went wrong"); return d; }); });
+  }
+  function fail(e) { alert(e instanceof TypeError ? "No reply from the server" : e.message); }
+  function current() { return rounds.filter(function (r) { return r.course_code === $("course").value; })[0]; }
+  function info() { var r = current(); $("have").textContent = r.saved + " saved. The test uses " + r.question_count + "."; }
+  function load(keep) {
+    return call({ action: "rounds" }).then(function (d) {
+      rounds = d.rounds; $("app").hidden = false; $("course").textContent = "";
+      rounds.forEach(function (r) { $("course").add(new Option(r.course_code, r.course_code)); });
+      if (keep) $("course").value = keep;
+      info();
+    });
+  }
+  function add(parent, text, cls) { var d = document.createElement("div"); d.textContent = text; if (cls) d.className = cls; parent.append(d); return d; }
+  function draw(items, problems, note) {
+    var need_ = current().question_count, list = $("list");
+    $("result").hidden = false; $("summary").textContent = ""; list.textContent = "";
+    var spare = Math.max(0, items.length - need_);
+    add($("summary"), note || (items.length + " questions: " + Math.min(items.length, need_) + " in the test, " + spare + " spare." +
+      (items.length < need_ ? " You still need " + (need_ - items.length) + "." : "")));
+    if (problems.length) add($("summary"), "Fix these first:\n" + problems.join("\n"), "bad").style.whiteSpace = "pre-wrap";
+    items.forEach(function (q, i) {
+      var box = document.createElement("div"); box.className = "q";
+      add(box, (i + 1) + (i >= need_ ? " (spare)" : "") + ". " + q.question);
+      q.options.forEach(function (o, k) { add(box, "ABCD"[k] + ") " + o, k === q.answer ? "right" : ""); });
+      add(box, q.explanation ? "Why: " + q.explanation : "No explanation yet", "muted");
+      list.append(box);
+    });
+    if (window.renderMathInElement) renderMathInElement(list, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
+  }
+  $("check").onclick = function () {
+    call({ action: "import", course: $("course").value, text: $("paste").value }).then(function (d) {
+      draw(d.items, d.problems); $("save").hidden = !!d.problems.length || !d.items.length;
+    }).catch(fail);
+  };
+  $("save").onclick = function () {
+    var r = current(), course = r.course_code;
+    if (!confirm("Save to " + course + "?" + (r.saved ? " This replaces the " + r.saved + " already saved." : ""))) return;
+    call({ action: "import", course: course, text: $("paste").value, save: true }).then(function (d) {
+      if (!d.saved) return draw(d.items, d.problems);
+      $("save").hidden = true; $("paste").value = "";
+      return load(course).then(function () { draw(d.items, [], "Saved " + d.items.length + " questions to " + course + "."); });
+    }).catch(fail);
+  };
+  $("view").onclick = function () { call({ action: "questions", course: $("course").value }).then(function (d) { draw(d.items, []); }).catch(fail); };
+  $("paste").oninput = function () { $("save").hidden = true; };
+  $("course").onchange = function () { info(); $("save").hidden = true; $("result").hidden = true; };
+  if (!token) need(); else load().catch(fail);
+})();
+</script>
+</body>
+</html>
