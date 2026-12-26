@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AET E-Test Challenge</title>
+<link rel="icon" href="favicon.png">
+<style>
+  :root{--navy:#080b63;--yellow:#ffd21c;--soft:#fff7cc;--text:#11152b;--muted:#6d7185;--bg:#f7f8fc;--border:#e7e9f1}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  header{background:var(--navy);color:#fff;padding:18px 16px;text-align:center}
+  header a{color:var(--yellow);font-size:13px;text-decoration:none}
+  h1{margin:4px 0 0;font-size:21px} h2{margin:0 0 10px;font-size:18px}
+  main{max-width:460px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px}
+  .center{text-align:center} .muted{color:var(--muted);font-size:13px}
+  .big{font-size:30px;font-weight:700;color:var(--navy);margin:6px 0;font-variant-numeric:tabular-nums}
+  label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+  input[type=text],input[type=tel],input[type=email],input[type=password]{width:100%;padding:12px;border:1px solid #c9cde0;border-radius:10px;font-size:16px;font-family:inherit}
+  button{width:100%;margin-top:12px;padding:14px;border-radius:12px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+  button.alt{background:#fff;color:var(--navy)}
+  button:disabled{opacity:.55}
+  ul{padding-left:18px;margin:8px 0;font-size:14px}
+  .msg{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+  dl{margin:0;font-size:14px} dt{color:var(--muted);font-size:12px;margin-top:8px} dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+  .agree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;margin-top:14px}
+  .agree input{margin-top:3px;width:18px;height:18px;flex:none}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="/">AET Learning Hub</a><h1>E-Test Challenge</h1></header>
+<main>
+
+<section id="home">
+  <div class="card center">
+    <p class="muted" id="state">Checking registration...</p>
+    <p class="big" id="count" hidden></p>
+    <p class="muted">For FUTMinna 100L · 5 courses · ₦500 · cash prizes</p>
+    <button id="goRegister" hidden>Register</button>
+    <button class="alt" id="goRecover">Check my payment or number</button>
+  </div>
+  <div class="card">
+    <h2>Courses</h2>
+    <ul>
+      <li>MTH101: 20 questions, 30 minutes</li>
+      <li>PHY101: 30 questions, 35 minutes</li>
+      <li>CHM101: 30 questions, 30 minutes</li>
+      <li>BIO101: 30 questions, 25 minutes</li>
+      <li>GST111: 40 questions, 25 minutes</li>
+    </ul>
+    <p class="muted">Each course opens 4pm to 10pm on its own day. One attempt. No negative marking.</p>
+  </div>
+  <div class="card">
+    <h2>Prizes and rules</h2>
+    <ul>
+      <li>Half of collections after payment charges goes to prizes: 50% first, 30% second, 20% third.</li>
+      <li>Overall score is the average of all five courses. A missed course counts as zero.</li>
+      <li>The top scorer in each course gets recognition.</li>
+      <li>Winners show a student ID before payment.</li>
+      <li>Full refund if AET cancels or cannot deliver. A failed round is rescheduled first.</li>
+      <li>No refund for missing a test or changing your mind.</li>
+      <li>No retake if your own network or phone fails.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="register" hidden>
+  <form class="card" id="form">
+    <h2>Register</h2>
+    <label for="full_name">Full name</label><input id="full_name" type="text" autocomplete="name" required minlength="3" maxlength="80">
+    <label for="matric_no">Matric number</label><input id="matric_no" type="text" autocapitalize="characters" required minlength="5" maxlength="30">
+    <label for="phone">WhatsApp number</label><input id="phone" type="tel" autocomplete="tel" required placeholder="08012345678">
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email" required maxlength="120">
+    <label for="department">Department</label><input id="department" type="text" required maxlength="80">
+    <label for="faculty">School / Faculty</label><input id="faculty" type="text" required maxlength="80">
+    <label for="password">Create a password</label><input id="password" type="password" autocomplete="new-password" required minlength="6" maxlength="64">
+    <p class="muted">At least 6 characters. Not your name or phone number.</p>
+    <label class="agree"><input type="checkbox" id="show"> Show password</label>
+    <button>Continue</button>
+    <button type="button" class="alt back">Back</button>
+  </form>
+</section>
+
+<section id="confirm" hidden>
+  <div class="card">
+    <h2>Check your details</h2>
+    <p class="muted">You cannot change these after paying.</p>
+    <dl id="summary"></dl>
+    <label class="agree"><input type="checkbox" id="agree"> I am a FUTMinna 100L student, my details are correct, and I accept the prize, refund and test rules.</label>
+    <button id="pay">Pay ₦500</button>
+    <button class="alt" id="edit">Edit details</button>
+    <div class="msg" id="payMsg" hidden></div>
+  </div>
+</section>
+
+<section id="recover" hidden>
+  <form class="card" id="recoverForm">
+    <h2>Check my payment</h2>
+    <p class="muted">Already paid? Enter the number and password you registered with. Don't pay twice.</p>
+    <label for="rphone">WhatsApp number</label><input id="rphone" type="tel" required>
+    <label for="rpass">Password</label><input id="rpass" type="password" autocomplete="current-password" required>
+    <button id="rbtn">Check</button>
+    <button type="button" class="alt back">Back</button>
+    <div class="msg" id="recMsg" hidden></div>
+  </form>
+</section>
+
+<section id="result" hidden>
+  <div class="card center">
+    <h2 id="rTitle">Confirming your payment...</h2>
+    <p class="muted" id="rText">Don't close this page.</p>
+    <p class="big" id="regNo" hidden></p>
+    <button id="copy" hidden>Copy number</button>
+    <button id="retry" hidden>Check again</button>
+    <button class="alt back" id="done" hidden>Done</button>
+  </div>
+</section>
+
+<p class="muted center">Problem? <a href="https://wa.me/2348050804036">WhatsApp AET</a></p>
+</main>
+
+<script>
+(function () {
+  var API = "https://dyagromcobshqyyecjio.supabase.co/functions/v1/comp-api";
+  var $ = function (id) { return document.getElementById(id); };
+  var fields = ["full_name", "matric_no", "phone", "email", "department", "faculty", "password"];
+  var reference = new URLSearchParams(location.search).get("reference");
+
+  function show(name) {
+    ["home", "register", "confirm", "recover", "result"].forEach(function (s) { $(s).hidden = s !== name; });
+    window.scrollTo(0, 0);
+  }
+  function say(id, text) { $(id).textContent = text || ""; $(id).hidden = !text; }
+  function call(body) {
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "Something went wrong"); return d; }); })
+      .catch(function (e) { throw e instanceof TypeError ? new Error("No network. Check your data and try again.") : e; });
+  }
+
+  function loadStatus() {
+    call({ action: "status" }).then(function (s) {
+      if (!s.open) { $("state").textContent = "Registration is not open yet."; return; }
+      $("state").textContent = "Registration closes in";
+      $("goRegister").hidden = false; $("count").hidden = false;
+      var end = new Date(s.deadline).getTime();
+      (function tick() {
+        var left = Math.floor((end - Date.now()) / 1000);
+        if (left <= 0) { $("state").textContent = "Registration is closed."; $("count").hidden = true; $("goRegister").hidden = true; return; }
+        var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60);
+        $("count").textContent = d + "d " + h + "h " + m + "m " + (left % 60) + "s";
+        setTimeout(tick, 1000);
+      })();
+    }).catch(function (e) { $("state").textContent = e.message; });
+  }
+
+  function outcome(r) {
+    show("result");
+    var ok = r.result === "ok";
+    $("rTitle").textContent = ok ? "You're in" : r.result === "duplicate" ? "Paid twice" :
+      r.result === "not_paid" ? "Payment not confirmed" : "We need to check this";
+    $("rText").textContent = ok ? "This is your AET registration number. Screenshot it. You log in with it and your password." :
+      r.result === "duplicate" ? "You already have an account. Message AET for your refund." :
+      r.result === "not_paid" ? "If you were debited, wait a few minutes and check again. Don't pay twice." :
+      "Message AET on WhatsApp with your phone number.";
+    $("regNo").textContent = r.reg_no || ""; $("regNo").hidden = !ok; $("copy").hidden = !ok;
+    $("retry").hidden = r.result !== "not_paid"; $("done").hidden = false;
+  }
+
+  function checkReference() {
+    show("result");
+    $("rTitle").textContent = "Confirming your payment..."; $("rText").textContent = "Don't close this page.";
+    $("retry").hidden = true; $("done").hidden = true;
+    call({ action: "check", reference: reference }).then(outcome).catch(function (e) {
+      $("rTitle").textContent = "Could not confirm yet"; $("rText").textContent = e.message;
+      $("retry").hidden = false; $("done").hidden = false;
+    });
+  }
+
+  $("goRegister").onclick = function () { show("register"); };
+  $("goRecover").onclick = function () { say("recMsg", ""); show("recover"); };
+  $("edit").onclick = function () { show("register"); };
+  Array.prototype.forEach.call(document.querySelectorAll(".back"), function (b) {
+    b.onclick = function () { reference = null; history.replaceState(null, "", location.pathname); show("home"); };
+  });
+  $("show").onchange = function () { $("password").type = this.checked ? "text" : "password"; };
+
+  $("form").onsubmit = function (e) {
+    e.preventDefault();
+    var box = $("summary"); box.textContent = "";
+    var names = ["Full name", "Matric number", "WhatsApp number", "Email", "Department", "School / Faculty"];
+    names.forEach(function (n, i) {
+      var dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = n; dd.textContent = $(fields[i]).value.trim(); box.append(dt, dd);
+    });
+    say("payMsg", ""); show("confirm");
+  };
+
+  $("pay").onclick = function () {
+    if (!$("agree").checked) return say("payMsg", "Tick the box to continue.");
+    var body = { action: "register" };
+    fields.forEach(function (f) { body[f] = $(f).value; });
+    $("pay").disabled = true; say("payMsg", "Opening Paystack...");
+    call(body).then(function (d) { location.href = d.payment_url; })
+      .catch(function (e) { $("pay").disabled = false; say("payMsg", e.message); });
+  };
+
+  $("recoverForm").onsubmit = function (e) {
+    e.preventDefault();
+    $("rbtn").disabled = true; say("recMsg", "Checking...");
+    call({ action: "recover", phone: $("rphone").value, password: $("rpass").value })
+      .then(function (r) {
+        say("recMsg", "");
+        if (r.result === "not_paid") return say("recMsg", "No confirmed payment yet. If you were debited, try again in a few minutes.");
+        outcome(r);
+      })
+      .catch(function (e) { say("recMsg", e.message); })
+      .then(function () { $("rbtn").disabled = false; });
+  };
+
+  $("retry").onclick = checkReference;
+  $("copy").onclick = function () {
+    var b = this;
+    navigator.clipboard.writeText($("regNo").textContent).then(function () { b.textContent = "Copied"; });
+  };
+  window.addEventListener("pageshow", function () { $("pay").disabled = false; });
+
+  loadStatus();
+  if (reference) checkReference();
+})();
+</script>
+</body>
+</html>
