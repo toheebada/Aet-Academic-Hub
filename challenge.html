@@ -97,7 +97,7 @@
     <h2>How it works</h2>
     <ol class="steps">
       <li><b>Register once</b>Fill your details, pick your courses and pay ₦500. You get your AET number.</li>
-      <li><b>Take each test</b>Each course opens 4pm to 10pm on its own day. Log in and start early enough to get your full time.</li>
+      <li><b>Take each test</b>Each course opens 2pm to 10pm on its own day. Log in and start early enough to get your full time.</li>
       <li><b>See your result</b>When AET releases results, you get your score, corrections and the course leaderboard.</li>
     </ol>
   </div>
@@ -108,7 +108,10 @@
         <li>One attempt per course. No negative marking.</li>
         <li>Once you start, the clock keeps running even if your network or phone goes off.</li>
         <li>No retake if your own network or phone fails.</li>
-        <li>A champion is named for each course. Equal score: faster time ranks higher.</li>
+         <li>Overall top three win the overall prizes. You must complete all five courses to qualify.</li>
+        <li>Each course prize goes to the best student in that course outside the overall top three.</li>
+        <li>One course prize per student. Equal score: faster time ranks higher.</li>
+        <li>Complete a course and get a participation certificate. Winners also get a winner certificate.</li>
         <li>Winners show a student ID before payment.</li>
         <li>Full refund if AET cancels or cannot deliver. A failed round is rescheduled first.</li>
         <li>No refund for missing a test or changing your mind.</li>
@@ -209,23 +212,35 @@
     return Array.prototype.map.call(document.querySelectorAll("input[name=course]:checked"), function (c) { return c.value; });
   }
 
+  function units(values) {
+    $("count").textContent = "";
+    ["days", "hours", "mins", "secs"].forEach(function (name, i) {
+      var box = document.createElement("div"), n = document.createElement("b");
+      n.textContent = values[i]; box.append(n, name); $("count").append(box);
+    });
+    $("count").hidden = false;
+  }
+  function closed() {
+    $("state").textContent = "Registration is closed";
+    units(["00", "00", "00", "00"]);
+    $("until").hidden = true; $("goRegister").hidden = true;
+  }
   function loadStatus() {
     call({ action: "status" }).then(function (s) {
-      if (!s.open) { $("state").textContent = "Registration is not open yet."; return; }
-      $("state").textContent = "Registration closes in";
-      $("goRegister").hidden = false; $("count").hidden = false; $("until").hidden = false;
-      $("until").textContent = "Deadline: " + new Date(s.deadline).toLocaleString("en-NG", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Lagos" }) + " (Nigeria time)";
+      var end = s.deadline ? Date.parse(s.deadline) : 0;
       var skew = s.now ? Date.parse(s.now) - Date.now() : 0;
-      var end = new Date(s.deadline).getTime();
+      if (!s.open) {
+        if (end && end <= Date.now() + skew) return closed();
+        $("state").textContent = "Registration is not open yet."; return;
+      }
+      $("state").textContent = "Registration closes in";
+      $("goRegister").hidden = false; $("until").hidden = false;
+      $("until").textContent = "Deadline: " + new Date(s.deadline).toLocaleString("en-NG", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Lagos" }) + " (Nigeria time)";
       (function tick() {
         var left = Math.floor((end - Date.now() - skew) / 1000);
-        if (left <= 0) { $("state").textContent = "Registration is closed."; $("count").hidden = true; $("until").hidden = true; $("goRegister").hidden = true; return; }
-        var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60);
-        $("count").textContent = "";
-        [[d, "days"], [h, "hours"], [m, "mins"], [left % 60, "secs"]].forEach(function (u) {
-          var box = document.createElement("div"), n = document.createElement("b");
-          n.textContent = u[0]; box.append(n, u[1]); $("count").append(box);
-        });
+        if (left <= 0) return closed();
+        units([Math.floor(left / 86400), Math.floor(left % 86400 / 3600), Math.floor(left % 3600 / 60), left % 60]
+          .map(function (v) { return (v < 10 ? "0" : "") + v; }));
         setTimeout(tick, 1000);
       })();
     }).catch(function (e) { $("state").textContent = e.message; });
