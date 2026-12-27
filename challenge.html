@@ -6,20 +6,20 @@
 <title>AET E-Test Challenge</title>
 <link rel="icon" href="favicon.png">
 <style>
-  :root{--green:#14532d;--mint:#bbf7d0;--soft:#ecfdf3;--text:#10231a;--muted:#46584e;--bg:#f4faf6;--border:#d5e8dc}
+  :root{--navy:#080b63;--yellow:#ffd21c;--soft:#fff7cc;--text:#11152b;--muted:#6d7185;--bg:#f7f8fc;--border:#e7e9f1}
   *{box-sizing:border-box}
   body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
-  header{background:var(--green);color:#fff;padding:18px 16px;text-align:center}
-  header a{color:var(--mint);font-size:13px;text-decoration:none}
+  header{background:var(--navy);color:#fff;padding:18px 16px;text-align:center}
+  header a{color:var(--yellow);font-size:13px;text-decoration:none}
   h1{margin:4px 0 0;font-size:21px} h2{margin:0 0 10px;font-size:18px}
   main{max-width:460px;margin:0 auto;padding:16px}
   .card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px}
   .center{text-align:center} .muted{color:var(--muted);font-size:13px}
-  .big{font-size:30px;font-weight:700;color:var(--green);margin:6px 0;font-variant-numeric:tabular-nums}
+  .big{font-size:30px;font-weight:700;color:var(--navy);margin:6px 0;font-variant-numeric:tabular-nums}
   label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
-  input[type=text],input[type=tel],input[type=email],input[type=password]{width:100%;padding:12px;border:1px solid #8aa596;border-radius:10px;font-size:16px;font-family:inherit}
-  button{width:100%;margin-top:12px;padding:14px;border-radius:12px;border:1px solid var(--green);background:var(--green);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
-  button.alt{background:#fff;color:var(--green)}
+  input[type=text],input[type=tel],input[type=email],input[type=password]{width:100%;padding:12px;border:1px solid #c9cde0;border-radius:10px;font-size:16px;font-family:inherit}
+  button{width:100%;margin-top:12px;padding:14px;border-radius:12px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+  button.alt{background:#fff;color:var(--navy)}
   button:disabled{opacity:.55}
   ul{padding-left:18px;margin:8px 0;font-size:14px}
   .msg{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
@@ -28,9 +28,11 @@
   .agree input{margin-top:3px;width:18px;height:18px;flex:none}
   .units{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
   .units div{border:1px solid var(--border);border-radius:10px;padding:8px 0;font-size:12px}
-  .units b{display:block;font-size:24px;color:var(--green);font-variant-numeric:tabular-nums}
-  .pick{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--green);border-radius:12px;padding:14px;margin-top:10px;font-size:16px;cursor:pointer}
+  .units b{display:block;font-size:24px;color:var(--navy);font-variant-numeric:tabular-nums}
+  .pick{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--navy);border-radius:12px;padding:14px;margin-top:10px;font-size:16px;cursor:pointer}
   .pick input{width:22px;height:22px}
+  header h1{color:#fff} header div{color:var(--yellow);font-size:13px}
+  #goRegister{background:var(--yellow);border-color:var(--yellow);color:var(--navy)}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -43,7 +45,7 @@
     <p class="muted" id="state">Checking registration...</p>
     <div class="units" id="count" hidden></div>
     <p class="muted" id="until" hidden></p>
-    <p class="muted">For FUTMinna 100L students only · one fee of ₦500 · cash awards</p>
+    <p class="muted">For FUTMinna 100L students only · one fee of ₦500 · course awards</p>
     <button id="goRegister" hidden>Register</button>
     <button class="alt" id="goRecover">Check my payment or number</button>
   </div>
@@ -59,12 +61,9 @@
     <p class="muted">Each course opens 4pm to 10pm on its own day. Start early enough to get your full time. One attempt. No negative marking.</p>
   </div>
   <div class="card">
-    <h2>Awards and rules</h2>
+    <h2>Rules</h2>
     <ul>
-      <li>Overall champion, first and second runner-up: you must complete all five courses.</li>
-      <li>Overall score is the average of your five course percentages. Equal score: faster total time ranks higher.</li>
-      <li>A champion is named for each course. The top three overall don't also take course cash.</li>
-      <li>Prize amounts will be announced.</li>
+      <li>A champion is named for each course. Equal score: faster time ranks higher.</li>
       <li>Winners show a student ID before payment.</li>
       <li>Full refund if AET cancels or cannot deliver. A failed round is rescheduled first.</li>
       <li>No refund for missing a test or changing your mind.</li>
@@ -93,7 +92,7 @@
 <section id="courses" hidden>
   <form class="card" id="courseForm">
     <h2>Choose your courses</h2>
-    <p class="muted">The fee is ₦500 for any number. Only students who complete all five can win overall.</p>
+    <p class="muted">Choose at least three. The fee is ₦500 whether you take three, four or five.</p>
     <label class="pick"><span>MTH101</span><input type="checkbox" name="course" value="MTH101" checked></label>
     <label class="pick"><span>PHY101</span><input type="checkbox" name="course" value="PHY101" checked></label>
     <label class="pick"><span>CHM101</span><input type="checkbox" name="course" value="CHM101" checked></label>
@@ -110,7 +109,7 @@
     <h2>Check your details</h2>
     <p class="muted">You cannot change these after paying.</p>
     <dl id="summary"></dl>
-    <label class="agree"><input type="checkbox" id="agree"> I am a FUTMinna 100L student, my details are correct, and I accept the prize, refund and test rules.</label>
+    <label class="agree"><input type="checkbox" id="agree"> I am a FUTMinna 100L student, my details are correct, and I accept the refund and test rules.</label>
     <button id="pay">Pay ₦500</button>
     <button class="alt" id="edit">Edit details</button>
     <div class="msg" id="payMsg" hidden></div>
@@ -233,7 +232,7 @@
   $("courseForm").onsubmit = function (e) {
     e.preventDefault();
     var list = chosen();
-    if (!list.length) return say("courseMsg", "Choose at least one course.");
+    if (list.length < 3) return say("courseMsg", "Choose at least three courses. You have " + list.length + ".");
     var box = $("summary"), dt = $("courseTerm") || document.createElement("dt"), dd = $("courseList") || document.createElement("dd");
     dt.id = "courseTerm"; dd.id = "courseList";
     dt.textContent = "Courses"; dd.textContent = list.join(", "); box.append(dt, dd);
