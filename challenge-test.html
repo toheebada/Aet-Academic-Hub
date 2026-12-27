@@ -30,6 +30,11 @@
   #grid button{margin:0;padding:0;min-height:44px;background:#fff;color:#080b63}
   #grid button.done{background:#080b63;color:#fff} #grid button.now{border:4px solid #ffd21c}
   .msg{background:#fff7cc;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+  .score{font-size:20px;font-weight:700;color:#080b63;margin-top:6px}
+  .item{border-top:1px solid #e7e9f1;padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+  .right{color:#0a6b3d;font-weight:700} .wrong{color:#b42318}
+  .rank{display:flex;justify-content:space-between;gap:10px;padding:9px 6px;border-bottom:1px solid #e7e9f1}
+  .rank.mine{background:#fff7cc;border-radius:8px}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -49,6 +54,11 @@
   <div class="card"><h2 id="hello"></h2><div class="muted" id="who"></div></div>
   <div id="courses"></div>
   <button class="alt" id="refresh">Refresh</button><button class="alt" id="out">Log out</button>
+</section>
+
+<section id="review" hidden>
+  <div class="card"><h2 id="infoTitle"></h2><div id="info"></div></div>
+  <button id="infoBack">Back to my courses</button>
 </section>
 
 <section id="rules" hidden>
@@ -86,10 +96,10 @@
     set: function (k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
   };
   var token = store.get("comp-token") || "", chosen = null, test = null, answers = {}, pending = {}, at = 0;
-  var endsAt = 0, ticker = null, sending = false, finishing = false, retry = null;
+  var away = 0, endsAt = 0, ticker = null, sending = false, finishing = false, retry = null;
 
   function show(name) {
-    ["login", "home", "rules", "test", "done"].forEach(function (s) { $(s).hidden = s !== name; });
+    ["login", "home", "review", "rules", "test", "done"].forEach(function (s) { $(s).hidden = s !== name; });
     window.scrollTo(0, 0);
   }
   function say(t) { $("msg").textContent = t || ""; $("msg").hidden = !t; }
@@ -113,7 +123,7 @@
   function el(tag, text, cls) { var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
   function when(iso) { return new Date(iso).toLocaleString("en-NG", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" }); }
 
-  var WORDS = { not_set: "Date coming", upcoming: "Upcoming", available: "Open now", in_progress: "In progress", submitted: "Submitted", closed: "Closed" };
+  var WORDS = { result: "Result out", not_set: "Date coming", upcoming: "Upcoming", available: "Open now", in_progress: "In progress", submitted: "Submitted", closed: "Closed" };
   function home(d) {
     $("hello").textContent = "Welcome, " + d.first_name; $("who").textContent = "Registration number " + d.reg_no;
     var box = $("courses"); box.textContent = "";
@@ -128,17 +138,66 @@
         b.onclick = function () { say(""); if (c.status === "in_progress") { chosen = c; begin(); } else rules(c); };
         card.append(b);
       }
+      if (c.result) {
+        card.append(el("div", c.result.percent + "%  (" + c.result.score + " of " + c.result.total + " marks)", "score"));
+        if (c.result.excluded) card.append(el("div", "Not ranked. Message AET.", "muted"));
+        var fix = el("button", "See corrections", "alt"); fix.onclick = function () { review(c.code); }; card.append(fix);
+      }
+      if (c.released) { var lb = el("button", "Leaderboard", "alt"); lb.onclick = function () { board(c.code); }; card.append(lb); }
       box.append(card);
     });
+    if (d.all_released) {
+      var o = el("div", "", "card"), ch = d.championship;
+      o.append(el("strong", "Overall championship"));
+      o.append(el("div", ch && ch.position ? ch.percent + "% · position " + ch.position + " of " + ch.of : "Only students who completed all five courses are ranked.", ch && ch.position ? "score" : "muted"));
+      var ob = el("button", "Overall leaderboard", "alt"); ob.onclick = function () { board("overall"); }; o.append(ob);
+      box.prepend(o);
+    }
     show("home");
   }
   function load() { say(""); return call({ action: "me" }).then(home).catch(function (e) { if (!e.status) show("home"); fail(e); }); }
+
+  function review(course) {
+    say("");
+    call({ action: "review", course: course }).then(function (d) {
+      $("infoTitle").textContent = course + " corrections";
+      var box = $("info"); box.textContent = "";
+      d.questions.forEach(function (q, i) {
+        var item = el("div", "", "item");
+        item.append(el("strong", (i + 1) + ". " + q.q));
+        q.o.forEach(function (text, k) {
+          var mark = k === q.a ? "  ✓ correct" : k === q.mine ? "  ✗ your answer" : "";
+          item.append(el("div", "ABCD"[k] + ") " + text + mark, k === q.a ? "right" : k === q.mine ? "wrong" : ""));
+        });
+        if (q.mine === null) item.append(el("div", "You did not answer this.", "wrong"));
+        if (q.e) item.append(el("div", "Why: " + q.e, "muted"));
+        box.append(item);
+      });
+      maths(box); show("review");
+    }).catch(fail);
+  }
+  function board(course) {
+    say("");
+    call({ action: "board", course: course }).then(function (d) {
+      $("infoTitle").textContent = (course === "overall" ? "Overall" : course) + " leaderboard";
+      var box = $("info"); box.textContent = "";
+      function line(x) {
+        var row = el("div", "", "rank" + (x.me ? " mine" : ""));
+        row.append(el("span", x.position + ". " + x.name + (x.me ? " (you)" : "")), el("strong", x.percent + "%"));
+        box.append(row);
+      }
+      d.top.forEach(line);
+      if (d.mine && d.mine.position > 10) { box.append(el("div", "...", "muted")); line(d.mine); }
+      box.append(el("p", d.of ? d.of + " ranked. Equal score: faster time ranks higher." : "No one is ranked yet.", "muted"));
+      show("review");
+    }).catch(fail);
+  }
 
   function rules(c) {
     chosen = c; $("rulesTitle").textContent = c.code + ": read before you start";
     var ul = $("rulesList"); ul.textContent = "";
     [c.questions + " questions, " + c.minutes + " minutes, " + c.marks + " mark(s) each.", "No negative marking. Unanswered scores zero.", "One attempt only.",
-      "Once you start, the clock does not stop, even if your network or phone goes off.", "When time ends, your test submits itself."]
+      "Once you start, the clock does not stop, even if your network or phone goes off.", "When time ends, your test submits itself.", "Stay on this screen. AET can see how often you leave it."]
       .forEach(function (t) { ul.append(el("li", t)); });
     $("start").disabled = false; show("rules");
   }
@@ -147,6 +206,7 @@
     $("start").disabled = true;
     call({ action: "start", course: chosen.code }).then(function (d) {
       test = d; finishing = false; at = 0; say("");
+      away = Number(store.get("comp-away-" + d.attempt)) || 0;
       // only answers that never reached the server are kept on the phone
       var kept = {}; try { kept = JSON.parse(store.get("comp-" + d.attempt) || "{}"); } catch (e) {}
       answers = {}; pending = {};
@@ -208,7 +268,7 @@
     sending = true; clearTimeout(retry);
     var batch = {}; Object.keys(pending).forEach(function (k) { batch[k] = pending[k]; });
     status();
-    call({ action: "save", attempt: test.attempt, answers: batch }).then(function () {
+    call({ action: "save", attempt: test.attempt, answers: batch, away: away }).then(function () {
       sending = false;
       Object.keys(batch).forEach(function (k) { if (pending[k] === batch[k]) delete pending[k]; });
       keep(); status(); flush();
@@ -227,7 +287,7 @@
     $("submit").hidden = true; $("sure").hidden = true;
     say(timeUp ? "Time is up. Submitting..." : "Submitting...");
     var id = test.attempt;
-    call({ action: "submit", attempt: id, answers: answers }).then(function () {
+    call({ action: "submit", attempt: id, answers: answers, away: away }).then(function () {
       stop(); store.set("comp-" + id, null); say("");
       $("doneTitle").textContent = "Test submitted";
       $("doneText").textContent = timeUp ? "Your time ended. Answers saved in time were marked. Results come later." : "Results come after AET releases them.";
@@ -246,7 +306,7 @@
     }).catch(fail).then(function () { $("loginBtn").disabled = false; });
   };
   $("out").onclick = function () { token = ""; store.set("comp-token", null); say(""); show("login"); };
-  $("refresh").onclick = load; $("back").onclick = load; $("notYet").onclick = load; $("start").onclick = begin;
+  $("refresh").onclick = load; $("infoBack").onclick = load; $("back").onclick = load; $("notYet").onclick = load; $("start").onclick = begin;
   $("prev").onclick = function () { at--; draw(); };
   $("next").onclick = function () { at++; draw(); };
   $("submit").onclick = function () {
@@ -257,6 +317,9 @@
   $("no").onclick = function () { $("sure").hidden = true; };
   $("yes").onclick = function () { finish(false); };
   window.addEventListener("online", flush);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && test && !finishing) { away++; store.set("comp-away-" + test.attempt, String(away)); }
+  });
 
   if (token) load(); else show("login");
 })();
