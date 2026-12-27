@@ -28,6 +28,8 @@
   .q button{padding:6px 10px;font-size:12px}
   .tag{display:inline-block;background:#fff7cc;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
   .right{font-weight:700;color:#0a6b3d} .bad{background:#fdecec;border-radius:10px;padding:10px 12px;font-size:14px;white-space:pre-wrap}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:10px}
+  .tabs button{margin:0;padding:10px 0;font-size:13px}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -41,7 +43,7 @@
 </form>
 
 <div id="app" hidden>
-  <div style="display:flex;gap:6px;margin-bottom:10px"><button type="button" id="tabStudents" style="flex:1;margin:0">Students</button><button type="button" class="alt" id="tabQuestions" style="flex:1;margin:0">Questions</button><button type="button" class="alt" id="tabRounds" style="flex:1;margin:0">Rounds</button></div>
+  <div class="tabs"><button type="button" id="tabStudents">Students</button><button type="button" class="alt" id="tabQuestions">Questions</button><button type="button" class="alt" id="tabRounds">Rounds</button><button type="button" class="alt" id="tabResults">Results</button></div>
   <div id="studentsTab">
   <div class="card">
     <div class="big" id="totals"></div>
@@ -71,6 +73,14 @@
   <div class="card"><h2>Admin record (last 30)</h2><div id="log" class="muted"></div></div>
   </div>
   <div id="roundsTab" hidden></div>
+  <div id="resultsTab" hidden>
+    <div class="card">
+      <label for="r_course">Show</label><select id="r_course"><option>MTH101</option><option>PHY101</option><option>CHM101</option><option>BIO101</option><option>GST111</option><option value="overall">Overall (all five)</option></select>
+      <div class="muted" id="r_state"></div>
+      <button type="button" id="r_release" hidden></button><button type="button" class="alt" id="r_csv">Download</button><button type="button" class="alt" id="r_refresh">Refresh</button>
+    </div>
+    <div class="card" id="r_list"></div>
+  </div>
   <div id="questionsTab" hidden>
   <div class="card">
     <label for="q_course">Course</label><select id="q_course"></select>
@@ -308,17 +318,56 @@
       });
     }).catch(fail);
   }
+  var resultRows = [], released = null;
+  function clock(s) { return Math.floor(s / 60) + "m " + (s % 60) + "s"; }
+  function loadResults() {
+    var course = $("r_course").value;
+    return call({ action: "results", course: course }).then(function (d) {
+      if (course !== $("r_course").value) return;
+      resultRows = d.rows; released = d.released;
+      $("r_release").hidden = course === "overall"; $("r_release").textContent = released ? "Hide from students" : "Release results";
+      $("r_state").textContent = d.rows.length + " finished" + (course === "overall" ? ". Students see this once all five are released." : released ? ". Students can see these." : ". Students cannot see these yet.");
+      var list = $("r_list"); list.textContent = "";
+      if (!d.rows.length) list.append(el("div", "Nothing yet.", "muted"));
+      d.rows.forEach(function (x) {
+        var row = el("div", "", "person");
+        row.append(el("strong", (x.position ? x.position + ". " : "REMOVED: ") + x.name + " · " + x.percent + "%"));
+        row.append(el("div", x.reg_no + " · " + clock(x.seconds) + (x.away ? " · left the screen " + x.away + " time(s)" : ""), "muted"));
+        if (x.attempt) row.append(button(x.excluded ? "Return to ranking" : "Remove from ranking", function () {
+          var reason = x.excluded ? "" : prompt("Why are you removing " + x.name + "? This is recorded.");
+          if (x.excluded || reason) call({ action: "exclude", attempt: x.attempt, excluded: !x.excluded, reason: reason }).then(loadResults).catch(fail);
+        }));
+        list.append(row);
+      });
+    }).catch(fail);
+  }
+  $("r_course").onchange = loadResults; $("r_refresh").onclick = loadResults;
+  $("r_release").onclick = function () {
+    var course = $("r_course").value;
+    if (confirm(released ? "Hide " + course + " results?" : "Release " + course + " scores and corrections to students?"))
+      call({ action: "release", course: course, released: !released }).then(function () { say("Done"); return loadResults(); }).catch(fail);
+  };
+  $("r_csv").onclick = function () {
+    var cols = ["position", "reg_no", "name", "percent", "seconds", "away", "excluded"];
+    var cell = function (v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var rows = [cols.join(",")].concat(resultRows.map(function (p) { return cols.map(function (c) { return cell(p[c]); }).join(","); }));
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+    a.download = "results-" + $("r_course").value + ".csv"; a.click();
+  };
   function tab(name) {
-    [["students", "tabStudents"], ["questions", "tabQuestions"], ["rounds", "tabRounds"]].forEach(function (t) {
+    [["results", "tabResults"], ["students", "tabStudents"], ["questions", "tabQuestions"], ["rounds", "tabRounds"]].forEach(function (t) {
       $(t[0] + "Tab").hidden = t[0] !== name;
       $(t[1]).className = t[0] === name ? "" : "alt";
     });
     if (name === "questions") loadBank();
     if (name === "rounds") loadRounds();
+    if (name === "results") loadResults();
   }
   $("tabStudents").onclick = function () { tab("students"); };
   $("tabQuestions").onclick = function () { tab("questions"); };
   $("tabRounds").onclick = function () { tab("rounds"); };
+  $("tabResults").onclick = function () { tab("results"); };
   Q("add").onclick = function () { openQuestion(null); };
   Q("cancel").onclick = function () { Q("editor").hidden = true; };
   Q("bulk").onclick = function () { Q("importer").hidden = false; Q("importer").scrollIntoView(); };
