@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Challenge admin</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <style>
   *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f7f8fc;color:#11152b;line-height:1.5}
   header{background:#080b63;color:#fff;padding:16px;text-align:center;font-weight:700}
@@ -18,6 +21,13 @@
   .person{border-top:1px solid #e7e9f1;padding:10px 0;overflow-wrap:anywhere}
   .person button{padding:6px 10px;font-size:12px}
   .msg{position:sticky;bottom:8px;background:#fff7cc;border-radius:10px;padding:10px 12px}
+  select,textarea{width:100%;padding:11px;border:1px solid #c9cde0;border-radius:9px;font-size:16px;font-family:inherit;background:#fff}
+  textarea{min-height:70px} #q_paste{min-height:220px;font-size:13px;font-family:monospace}
+  .count{font-size:22px;font-weight:700;color:#080b63;margin-top:10px}
+  .q{border-top:1px solid #e7e9f1;padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+  .q button{padding:6px 10px;font-size:12px}
+  .tag{display:inline-block;background:#fff7cc;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
+  .right{font-weight:700;color:#0a6b3d} .bad{background:#fdecec;border-radius:10px;padding:10px 12px;font-size:14px;white-space:pre-wrap}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -31,6 +41,8 @@
 </form>
 
 <div id="app" hidden>
+  <div style="display:flex;gap:6px;margin-bottom:10px"><button type="button" id="tabStudents" style="flex:1;margin:0">Students</button><button type="button" class="alt" id="tabQuestions" style="flex:1;margin:0">Questions</button></div>
+  <div id="studentsTab">
   <div class="card">
     <div class="big" id="totals"></div>
     <div class="muted" id="status"></div>
@@ -57,6 +69,38 @@
     <div id="people"></div>
   </div>
   <div class="card"><h2>Admin record (last 30)</h2><div id="log" class="muted"></div></div>
+  </div>
+  <div id="questionsTab" hidden>
+  <div class="card">
+    <label for="q_course">Course</label><select id="q_course"></select>
+    <div class="count" id="q_count"></div><div class="muted" id="q_state"></div>
+    <div id="q_tools"><button id="q_add">Add question</button><button class="alt" id="q_bulk">Bulk import</button></div>
+    <button class="alt" id="q_preview">Preview as student</button>
+  </div>
+
+  <form class="card" id="q_editor" hidden>
+    <h2 id="q_editorTitle"></h2>
+    <label for="q_topic">Topic (optional)</label><input id="q_topic" maxlength="60">
+    <label for="q_question">Question. Put maths between $ signs.</label><textarea id="q_question"></textarea>
+    <label for="q_o0">A</label><input id="q_o0"><label for="q_o1">B</label><input id="q_o1">
+    <label for="q_o2">C</label><input id="q_o2"><label for="q_o3">D</label><input id="q_o3">
+    <label for="q_answer">Correct answer</label><select id="q_answer"><option value="">Choose</option><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+    <label for="q_explanation">Explanation</label><textarea id="q_explanation"></textarea>
+    <button>Save</button><button type="button" class="alt" id="q_cancel">Cancel</button>
+  </form>
+
+  <div class="card" id="q_importer" hidden>
+    <label for="q_paste">Paste your file. New questions are added; nothing already saved is replaced.</label>
+    <textarea id="q_paste" placeholder="Q: What is 2 + 3?&#10;A) 4&#10;B) 5&#10;C) 6&#10;D) 7&#10;Answer: B&#10;Why: 2 + 3 gives 5.&#10;Topic: Numbers"></textarea>
+    <button id="q_check">Check</button><button id="q_save" hidden>Add to course</button><button class="alt" id="q_closeImport">Close</button>
+    <div id="q_report"></div>
+  </div>
+
+  <div class="card">
+    <label for="q_filter">Search question or topic</label><input id="q_filter">
+    <div id="q_list"></div>
+  </div>
+  </div>
 </div>
 <div class="msg" id="msg" hidden></div>
 </main>
@@ -177,6 +221,99 @@
     a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
     a.download = "challenge-participants.csv"; a.click();
   };
+
+  // ---------- Questions tab ----------
+  var courses = [], items = [], qEditing = null, student = false;
+  var Q = function (id) { return $("q_" + id); };
+  function current() { return courses.filter(function (c) { return c.code === Q("course").value; })[0]; }
+  function el(tag, text, cls) { var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+  function maths(node) {
+    if (window.renderMathInElement) renderMathInElement(node, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
+  }
+  function loadBank() {
+    var keep = Q("course").value;
+    return call({ action: "bank_courses" }).then(function (d) {
+      courses = d.courses; Q("course").textContent = "";
+      courses.forEach(function (c) { Q("course").add(new Option(c.code, c.code)); });
+      if (keep) Q("course").value = keep;
+      var c = current();
+      Q("count").textContent = c.saved + " saved";
+      Q("state").textContent = "Each student gets " + c.needed + " at random" + (c.saved < c.needed ? ". You still need " + (c.needed - c.saved) + "." : ".") + (c.locked ? " LOCKED, this course has opened." : "");
+      Q("tools").hidden = c.locked;
+      return call({ action: "bank_list", course: c.code }).then(function (l) { items = l.items; drawBank(); });
+    }).catch(fail);
+  }
+  function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function drawBank() {
+    var list = Q("list"), c = current(), f = Q("filter").value.trim().toLowerCase(); list.textContent = "";
+    var rows = student ? shuffled(items).slice(0, c.needed) : items.filter(function (q) { return !f || (q.question + " " + q.topic).toLowerCase().indexOf(f) > -1; });
+    if (!rows.length) list.append(el("p", "Nothing to show.", "muted"));
+    rows.forEach(function (q, i) {
+      var box = el("div", "", "q");
+      if (!student && q.topic) box.append(el("span", q.topic, "tag"));
+      box.append(el("div", (i + 1) + ". " + q.question));
+      var opts = q.options.map(function (o, k) { return { text: o, right: k === q.answer }; });
+      (student ? shuffled(opts) : opts).forEach(function (o, k) { box.append(el("div", "ABCD"[k] + ") " + o.text, !student && o.right ? "right" : "")); });
+      if (!student) {
+        box.append(el("div", q.explanation ? "Why: " + q.explanation : "No explanation yet", "muted"));
+        if (!c.locked) {
+          box.append(button("Edit", function () { openQuestion(q); }));
+          box.append(button("Delete", function () {
+            if (confirm("Delete this question?")) call({ action: "bank_delete", course: c.code, id: q.id }).then(loadBank).catch(fail);
+          }));
+        }
+      }
+      list.append(box);
+    });
+    maths(list);
+  }
+  function openQuestion(q) {
+    qEditing = q; Q("editor").hidden = false; Q("editorTitle").textContent = q ? "Edit question" : "New question";
+    Q("topic").value = q ? q.topic : ""; Q("question").value = q ? q.question : "";
+    for (var i = 0; i < 4; i++) Q("o" + i).value = q ? q.options[i] : "";
+    Q("answer").value = q ? String(q.answer) : ""; Q("explanation").value = q ? q.explanation : "";
+    Q("editor").scrollIntoView();
+  }
+  function tab(name) {
+    var bank = name === "questions";
+    $("studentsTab").hidden = bank; $("questionsTab").hidden = !bank;
+    $("tabStudents").className = bank ? "alt" : ""; $("tabQuestions").className = bank ? "" : "alt";
+    if (bank) loadBank();
+  }
+  $("tabStudents").onclick = function () { tab("students"); };
+  $("tabQuestions").onclick = function () { tab("questions"); };
+  Q("add").onclick = function () { openQuestion(null); };
+  Q("cancel").onclick = function () { Q("editor").hidden = true; };
+  Q("bulk").onclick = function () { Q("importer").hidden = false; Q("importer").scrollIntoView(); };
+  Q("closeImport").onclick = function () { Q("importer").hidden = true; };
+  Q("filter").oninput = drawBank;
+  Q("preview").onclick = function () {
+    student = !student; this.textContent = student ? "Back to editing" : "Preview as student"; drawBank(); Q("list").scrollIntoView();
+  };
+  Q("course").onchange = function () { Q("editor").hidden = true; Q("importer").hidden = true; Q("paste").value = ""; Q("report").textContent = ""; Q("save").hidden = true; loadBank(); };
+  Q("editor").onsubmit = function (e) {
+    e.preventDefault();
+    if (Q("answer").value === "") return say("Choose the correct answer");
+    call({ action: "bank_save", course: Q("course").value, id: qEditing ? qEditing.id : "", topic: Q("topic").value, question: Q("question").value,
+      options: [0, 1, 2, 3].map(function (i) { return Q("o" + i).value; }), answer: Number(Q("answer").value), explanation: Q("explanation").value })
+      .then(function () { Q("editor").hidden = true; say("Saved"); return loadBank(); }).catch(fail);
+  };
+  function send(save) {
+    Q("check").disabled = Q("save").disabled = true;
+    call({ action: "bank_import", course: Q("course").value, text: Q("paste").value, save: save }).then(function (d) {
+      var r = Q("report"); r.textContent = "";
+      var note = d.saved ? "Added " + d.items.length + " questions." : d.items.length + " new questions ready.";
+      if (d.skipped) note += " " + d.skipped + " already saved, skipped.";
+      r.append(el("p", note));
+      if (d.problems.length) r.append(el("div", "Fix these first:\n" + d.problems.join("\n"), "bad"));
+      Q("save").hidden = d.saved || !!d.problems.length || !d.items.length;
+      if (d.saved) { Q("paste").value = ""; return loadBank(); }
+    }).catch(fail).then(function () { Q("check").disabled = Q("save").disabled = false; });
+  }
+  Q("check").onclick = function () { send(false); };
+  Q("save").onclick = function () { send(true); };
+  Q("paste").oninput = function () { Q("save").hidden = true; };
+
   if (token) load();
 })();
 </script>
