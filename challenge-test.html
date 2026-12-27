@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AET E-Test Challenge: your tests</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f7f8fc;color:#11152b;line-height:1.5}
+  header{background:#080b63;color:#fff;padding:14px 16px;text-align:center;font-weight:700} header a{color:#ffd21c;display:block;font-size:13px;font-weight:400;text-decoration:none}
+  main{max-width:560px;margin:0 auto;padding:14px}
+  .card{background:#fff;border:1px solid #e7e9f1;border-radius:16px;padding:16px;margin-bottom:12px}
+  h2{font-size:18px;margin:0 0 8px} .muted{color:#6d7185;font-size:13px}
+  label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+  input{width:100%;padding:12px;border:1px solid #c9cde0;border-radius:10px;font-size:16px}
+  button{width:100%;min-height:48px;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #080b63;background:#080b63;color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+  button.alt{background:#fff;color:#080b63} button:disabled{opacity:.5}
+  .tag{float:right;background:#fff7cc;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
+  .bar{position:sticky;top:0;z-index:2;background:#fff;border:1px solid #e7e9f1;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  #clock{background:#080b63;color:#fff;border-radius:10px;padding:6px 12px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  #clock.low{background:#b42318}
+  #question{font-size:18px;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}
+  .opt{text-align:left;background:#fff;color:#11152b;border-color:#c9cde0;font-weight:400;overflow-wrap:anywhere}
+  .opt.on{background:#080b63;border-color:#080b63;color:#fff}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  #grid button{margin:0;padding:0;min-height:44px;background:#fff;color:#080b63}
+  #grid button.done{background:#080b63;color:#fff} #grid button.now{border:4px solid #ffd21c}
+  .msg{background:#fff7cc;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>AET 100L E-Test Challenge<a href="challenge.html">Registration page</a></header>
+<main>
+
+<form class="card" id="login" hidden>
+  <h2>Log in</h2>
+  <label for="reg">Registration number</label><input id="reg" placeholder="AET001" autocapitalize="characters" required>
+  <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+  <button id="loginBtn">Log in</button>
+  <p class="muted">Forgot your password? <a href="https://wa.me/2348050804036">Message AET</a> from your registered number.</p>
+</form>
+
+<section id="home" hidden>
+  <div class="card"><h2 id="hello"></h2><div class="muted" id="who"></div></div>
+  <div id="courses"></div>
+  <button class="alt" id="refresh">Refresh</button><button class="alt" id="out">Log out</button>
+</section>
+
+<section id="rules" hidden>
+  <div class="card">
+    <h2 id="rulesTitle"></h2>
+    <ul id="rulesList"></ul>
+    <button id="start">Start now</button><button class="alt" id="notYet">Not yet</button>
+  </div>
+</section>
+
+<section id="test" hidden>
+  <div class="bar"><div><strong id="course"></strong><div class="muted" id="place"></div></div><div id="clock" role="timer"></div></div>
+  <div class="card"><div id="question"></div><div id="options"></div><div class="muted" id="saved" role="status"></div></div>
+  <div class="two"><button class="alt" id="prev">Previous</button><button id="next">Next</button></div>
+  <div class="card" style="margin-top:12px"><div id="grid"></div><p class="muted">Dark: answered. Yellow border: current.</p></div>
+  <button id="submit">Submit test</button>
+  <div class="card" id="sure" hidden>
+    <h2>Submit now?</h2><p id="sureText"></p>
+    <button id="yes">Yes, submit</button><button class="alt" id="no">Go back to the test</button>
+  </div>
+</section>
+
+<section id="done" hidden>
+  <div class="card" style="text-align:center"><h2 id="doneTitle"></h2><p class="muted" id="doneText"></p><button id="back">Back to my courses</button></div>
+</section>
+
+<div class="msg" id="msg" hidden></div>
+</main>
+<script>
+(function () {
+  var API = "https://mhypbnstjyzfcnohdkse.supabase.co/functions/v1/comp-api-ts";
+  var $ = function (id) { return document.getElementById(id); };
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var token = store.get("comp-token") || "", chosen = null, test = null, answers = {}, pending = {}, at = 0;
+  var endsAt = 0, ticker = null, sending = false, finishing = false, retry = null;
+
+  function show(name) {
+    ["login", "home", "rules", "test", "done"].forEach(function (s) { $(s).hidden = s !== name; });
+    window.scrollTo(0, 0);
+  }
+  function say(t) { $("msg").textContent = t || ""; $("msg").hidden = !t; }
+  function call(body) {
+    if (token && body.action !== "login") body.token = token;
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().then(function (d) {
+          if (!r.ok) { var e = new Error(d.error || "Something went wrong"); e.status = r.status; throw e; }
+          return d;
+        });
+      });
+  }
+  function fail(e) {
+    if (e.status === 401 && token) { token = ""; store.set("comp-token", null); stop(); show("login"); say("Log in again. Only one phone can be logged in at a time."); return; }
+    say(e.status ? e.message : "No network. Check your data and try again.");
+  }
+  function maths(node) {
+    if (window.renderMathInElement) renderMathInElement(node, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
+  }
+  function el(tag, text, cls) { var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+  function when(iso) { return new Date(iso).toLocaleString("en-NG", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" }); }
+
+  var WORDS = { not_set: "Date coming", upcoming: "Upcoming", available: "Open now", in_progress: "In progress", submitted: "Submitted", closed: "Closed" };
+  function home(d) {
+    $("hello").textContent = "Welcome, " + d.first_name; $("who").textContent = "Registration number " + d.reg_no;
+    var box = $("courses"); box.textContent = "";
+    d.courses.forEach(function (c) {
+      var card = el("div", "", "card");
+      card.append(el("span", WORDS[c.status], "tag"), el("strong", c.code));
+      card.append(el("div", c.questions + " questions · " + c.minutes + " minutes", "muted"));
+      if (c.opens_at) card.append(el("div", when(c.opens_at) + " to " + when(c.closes_at), "muted"));
+      if (c.status === "submitted") card.append(el("div", "Result pending.", "muted"));
+      if (c.status === "available" || c.status === "in_progress") {
+        var b = el("button", c.status === "available" ? "Start test" : "Continue test");
+        b.onclick = function () { say(""); if (c.status === "in_progress") { chosen = c; begin(); } else rules(c); };
+        card.append(b);
+      }
+      box.append(card);
+    });
+    show("home");
+  }
+  function load() { say(""); return call({ action: "me" }).then(home).catch(function (e) { if (!e.status) show("home"); fail(e); }); }
+
+  function rules(c) {
+    chosen = c; $("rulesTitle").textContent = c.code + ": read before you start";
+    var ul = $("rulesList"); ul.textContent = "";
+    [c.questions + " questions, " + c.minutes + " minutes, " + c.marks + " mark(s) each.", "No negative marking. Unanswered scores zero.", "One attempt only.",
+      "Once you start, the clock does not stop, even if your network or phone goes off.", "When time ends, your test submits itself."]
+      .forEach(function (t) { ul.append(el("li", t)); });
+    $("start").disabled = false; show("rules");
+  }
+
+  function begin() {
+    $("start").disabled = true;
+    call({ action: "start", course: chosen.code }).then(function (d) {
+      test = d; finishing = false; at = 0; say("");
+      // only answers that never reached the server are kept on the phone
+      var kept = {}; try { kept = JSON.parse(store.get("comp-" + d.attempt) || "{}"); } catch (e) {}
+      answers = {}; pending = {};
+      Object.keys(d.answers).forEach(function (k) { answers[k] = d.answers[k]; });
+      Object.keys(kept).forEach(function (k) { answers[k] = kept[k]; pending[k] = kept[k]; });
+      // time comes from the server, so changing the phone clock does nothing
+      endsAt = performance.now() + d.seconds_left * 1000;
+      var wall = Date.now() + d.seconds_left * 1000;
+      $("course").textContent = d.course; $("sure").hidden = true; $("submit").hidden = false;
+      show("test"); draw(); flush();
+      clearInterval(ticker);
+      ticker = setInterval(function () { tick(wall); }, 500); tick(wall);
+    }).catch(function (e) { $("start").disabled = false; fail(e); });
+  }
+
+  function tick(wall) {
+    // the second clock covers phones that pause timers while the screen is off
+    var left = Math.max(0, Math.ceil(Math.min(endsAt - performance.now(), wall - Date.now()) / 1000));
+    var m = Math.floor(left / 60), s = left % 60;
+    $("clock").textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    $("clock").className = left <= 60 ? "low" : "";
+    if (!left && !finishing) finish(true);
+  }
+
+  function draw() {
+    var q = test.questions[at], n = test.questions.length;
+    $("place").textContent = "Question " + (at + 1) + " of " + n;
+    $("question").textContent = q.q; maths($("question"));
+    var box = $("options"); box.textContent = "";
+    q.o.forEach(function (text, k) {
+      var b = el("button", "ABCD"[k] + ".  " + text, "opt" + (answers[at] === k ? " on" : ""));
+      b.type = "button"; b.setAttribute("aria-pressed", answers[at] === k);
+      b.onclick = function () {
+        if (finishing) return;
+        answers[at] = k; pending[at] = k; keep(); draw(); flush();
+      };
+      box.append(b);
+    });
+    maths(box);
+    $("prev").disabled = at === 0; $("next").disabled = at === n - 1;
+    var grid = $("grid"); grid.textContent = "";
+    test.questions.forEach(function (x, i) {
+      var b = el("button", i + 1, (answers[i] !== undefined ? "done" : "") + (i === at ? " now" : ""));
+      b.type = "button"; b.setAttribute("aria-label", "Question " + (i + 1) + (answers[i] !== undefined ? ", answered" : ", not answered"));
+      b.onclick = function () { at = i; draw(); $("question").scrollIntoView({ block: "center" }); };
+      grid.append(b);
+    });
+    status();
+  }
+  function keep() { if (test) store.set("comp-" + test.attempt, JSON.stringify(pending)); }
+  function status(bad) {
+    var waiting = Object.keys(pending).length;
+    $("saved").textContent = bad ? "NOT SAVED yet. Check your network. Retrying..." : waiting ? "Saving..." : answers[at] !== undefined ? "Saved ✓" : "Not answered yet";
+    $("saved").style.color = bad ? "#b42318" : "";
+  }
+
+  function flush() {
+    if (sending || finishing || !test || !Object.keys(pending).length) return;
+    sending = true; clearTimeout(retry);
+    var batch = {}; Object.keys(pending).forEach(function (k) { batch[k] = pending[k]; });
+    status();
+    call({ action: "save", attempt: test.attempt, answers: batch }).then(function () {
+      sending = false;
+      Object.keys(batch).forEach(function (k) { if (pending[k] === batch[k]) delete pending[k]; });
+      keep(); status(); flush();
+    }).catch(function (e) {
+      sending = false;
+      if (e.status === 401) return fail(e);
+      if (e.status === 409) return finish(true);
+      status(true); retry = setTimeout(flush, 4000);
+    });
+  }
+
+  function stop() { clearInterval(ticker); clearTimeout(retry); test = null; }
+  function finish(timeUp) {
+    if (!test) return;
+    finishing = true; clearTimeout(retry);
+    $("submit").hidden = true; $("sure").hidden = true;
+    say(timeUp ? "Time is up. Submitting..." : "Submitting...");
+    var id = test.attempt;
+    call({ action: "submit", attempt: id, answers: answers }).then(function () {
+      stop(); store.set("comp-" + id, null); say("");
+      $("doneTitle").textContent = "Test submitted";
+      $("doneText").textContent = timeUp ? "Your time ended. Answers saved in time were marked. Results come later." : "Results come after AET releases them.";
+      show("done");
+    }).catch(function (e) {
+      if (e.status === 401) return fail(e);
+      say("Not submitted yet: no network. Keep this page open. Retrying...");
+      retry = setTimeout(function () { finish(timeUp); }, 4000);
+    });
+  }
+
+  $("login").onsubmit = function (e) {
+    e.preventDefault(); token = ""; say(""); $("loginBtn").disabled = true;
+    call({ action: "login", reg_no: $("reg").value, password: $("pass").value }).then(function (d) {
+      token = d.token; store.set("comp-token", token); $("pass").value = ""; home(d);
+    }).catch(fail).then(function () { $("loginBtn").disabled = false; });
+  };
+  $("out").onclick = function () { token = ""; store.set("comp-token", null); say(""); show("login"); };
+  $("refresh").onclick = load; $("back").onclick = load; $("notYet").onclick = load; $("start").onclick = begin;
+  $("prev").onclick = function () { at--; draw(); };
+  $("next").onclick = function () { at++; draw(); };
+  $("submit").onclick = function () {
+    var left = test.questions.length - Object.keys(answers).length;
+    $("sureText").textContent = (left ? left + " question(s) not answered. " : "All questions answered. ") + "You cannot reopen the test after submitting.";
+    $("sure").hidden = false; $("sure").scrollIntoView();
+  };
+  $("no").onclick = function () { $("sure").hidden = true; };
+  $("yes").onclick = function () { finish(false); };
+  window.addEventListener("online", flush);
+
+  if (token) load(); else show("login");
+})();
+</script>
+</body>
+</html>
