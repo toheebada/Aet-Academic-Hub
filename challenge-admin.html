@@ -41,7 +41,7 @@
 </form>
 
 <div id="app" hidden>
-  <div style="display:flex;gap:6px;margin-bottom:10px"><button type="button" id="tabStudents" style="flex:1;margin:0">Students</button><button type="button" class="alt" id="tabQuestions" style="flex:1;margin:0">Questions</button></div>
+  <div style="display:flex;gap:6px;margin-bottom:10px"><button type="button" id="tabStudents" style="flex:1;margin:0">Students</button><button type="button" class="alt" id="tabQuestions" style="flex:1;margin:0">Questions</button><button type="button" class="alt" id="tabRounds" style="flex:1;margin:0">Rounds</button></div>
   <div id="studentsTab">
   <div class="card">
     <div class="big" id="totals"></div>
@@ -70,6 +70,7 @@
   </div>
   <div class="card"><h2>Admin record (last 30)</h2><div id="log" class="muted"></div></div>
   </div>
+  <div id="roundsTab" hidden></div>
   <div id="questionsTab" hidden>
   <div class="card">
     <label for="q_course">Course</label><select id="q_course"></select>
@@ -274,14 +275,50 @@
     Q("answer").value = q ? String(q.answer) : ""; Q("explanation").value = q ? q.explanation : "";
     Q("editor").scrollIntoView();
   }
+  function localTime(iso) {
+    if (!iso) return "";
+    var t = new Date(iso); t.setMinutes(t.getMinutes() - t.getTimezoneOffset());
+    return t.toISOString().slice(0, 16);
+  }
+  function loadRounds() {
+    return call({ action: "rounds_list" }).then(function (d) {
+      var holder = $("roundsTab"); holder.textContent = "";
+      d.rounds.forEach(function (r) {
+        var card = el("div", "", "card");
+        card.append(el("h2", r.course_code), el("div", r.question_count + " questions · " + r.started + " started, " + r.submitted + " submitted", "muted"));
+        function field(label, type, value) {
+          var i = document.createElement("input"); i.type = type; i.value = value;
+          card.append(el("label", label), i); return i;
+        }
+        var opens = field("Opens", "datetime-local", localTime(r.opens_at));
+        var closes = field("Closes", "datetime-local", localTime(r.closes_at));
+        var mins = field("Minutes for each student", "number", r.duration_minutes);
+        function save(a, b) {
+          call({ action: "round_save", course: r.course_code, minutes: Number(mins.value),
+            opens: a ? new Date(a).toISOString() : "", closes: b ? new Date(b).toISOString() : "" })
+            .then(function () { say("Saved " + r.course_code); return loadRounds(); }).catch(fail);
+        }
+        var s = el("button", "Save"); s.type = "button"; s.onclick = function () { save(opens.value, closes.value); };
+        card.append(s, button("Remove dates", function () { if (confirm("Remove the dates for " + r.course_code + "?")) save("", ""); }));
+        if (r.started) card.append(button("Clear attempts", function () {
+          var typed = prompt("This deletes every " + r.course_code + " attempt and score. Type " + r.course_code + " to confirm.");
+          if (typed) call({ action: "round_reset", course: r.course_code, confirm: typed.trim().toUpperCase() }).then(loadRounds).catch(fail);
+        }));
+        holder.append(card);
+      });
+    }).catch(fail);
+  }
   function tab(name) {
-    var bank = name === "questions";
-    $("studentsTab").hidden = bank; $("questionsTab").hidden = !bank;
-    $("tabStudents").className = bank ? "alt" : ""; $("tabQuestions").className = bank ? "" : "alt";
-    if (bank) loadBank();
+    [["students", "tabStudents"], ["questions", "tabQuestions"], ["rounds", "tabRounds"]].forEach(function (t) {
+      $(t[0] + "Tab").hidden = t[0] !== name;
+      $(t[1]).className = t[0] === name ? "" : "alt";
+    });
+    if (name === "questions") loadBank();
+    if (name === "rounds") loadRounds();
   }
   $("tabStudents").onclick = function () { tab("students"); };
   $("tabQuestions").onclick = function () { tab("questions"); };
+  $("tabRounds").onclick = function () { tab("rounds"); };
   Q("add").onclick = function () { openQuestion(null); };
   Q("cancel").onclick = function () { Q("editor").hidden = true; };
   Q("bulk").onclick = function () { Q("importer").hidden = false; Q("importer").scrollIntoView(); };
