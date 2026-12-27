@@ -66,6 +66,11 @@
     card.append(el("strong", "Prize winners so far"));
     if (!d.winners.length) card.append(el("div", "No finished tests yet.", "muted"));
     d.winners.forEach(function (w) { card.append(el("div", w.award + ": " + w.name + " (" + w.reg_no + ") " + w.percent + "%", "muted")); });
+    (d.ties || []).forEach(function (t) {
+      var warn = el("div", "EXACT TIE, share the money. " + t);
+      warn.style.color = "#b00020"; warn.style.fontWeight = "700";
+      card.append(warn);
+    });
 
     var label = el("label"); var box = document.createElement("input");
     box.type = "checkbox"; box.checked = d.show_photos; box.style.cssText = "width:auto;margin-right:8px";
