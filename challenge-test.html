@@ -3,120 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a0e5c">
-<title>AET E-Test Challenge · Student login</title>
-<meta name="description" content="Log in with your AET number to take your E-Test Challenge courses, see results, corrections, leaderboards and certificates.">
+<meta name="theme-color" content="#080b63">
+<title>AET E-Test Challenge: your tests</title>
 <link rel="icon" href="favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="challenge-ui.css">
-<style>body.in-test .top,body.in-test footer{display:none}</style>
+<style>
+:root{--navy:#080b63;--navy2:#1c2180;--gold:#ffd21c;--goldsoft:#fff5d2;--ink:#17213e;--muted:#66718b;--line:#e4e8f0;--bg:#f5f7fb;--paper:#fff;--green:#16734a;--greenbg:#e8f6ef;--bluebg:#eef2ff;--shadow:0 18px 42px rgba(23,33,62,.09);--r:17px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.goldline{height:5px;background:linear-gradient(90deg,var(--gold),#ffeba5)}.shell{max-width:1160px;margin:auto;padding:0 25px}.head{background:var(--navy);color:#fff}.headrow{height:75px;display:flex;justify-content:space-between;align-items:center;gap:20px}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff;font-weight:750}.logo{width:42px;height:42px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--navy);background:var(--gold);font-size:13px}.brand small{display:block;color:#cbd2e8;font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase}.links{display:flex;align-items:center;gap:21px}.links a{color:#e2e6f3;text-decoration:none;font-size:12px}.links a:hover{color:var(--gold)}.headbtn{border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;border-radius:10px;padding:9px 13px;font-weight:700;font-size:12px}.headbtn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}.previewbar{padding:16px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}.previewbar small{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:800}.tabs{display:flex;padding:4px;border:1px solid var(--line);border-radius:12px;background:#fff;gap:3px}.tabs button{border:0;background:transparent;color:var(--muted);padding:8px 11px;border-radius:8px;font-size:11px;font-weight:750}.tabs button.on{background:var(--navy);color:#fff}.view{display:none}.view.on{display:block}.hero{background:radial-gradient(ellipse at 80% 12%,rgba(255,210,28,.15),transparent 34%),linear-gradient(118deg,#080b63,#141a86);color:#fff;padding:43px 0}.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);padding:6px 11px;border-radius:99px;font-size:11px;color:#e6eafa;font-weight:650}.pill i{width:7px;height:7px;background:var(--gold);border-radius:50%}.hero h1{font-size:clamp(39px,5vw,60px);line-height:1.03;letter-spacing:-.055em;margin:20px 0 13px}.hero h1 span{color:var(--gold)}.hero p{max-width:560px;color:#d5dbed;margin:0;font-size:15px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:23px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:12px 16px;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}.btn.gold{background:var(--gold);color:var(--navy)}.btn.white{background:#fff;color:var(--navy)}.btn.ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#fff}.btn.navy{background:var(--navy);color:#fff}.btn.line{background:#fff;border-color:var(--line);color:var(--navy)}.fine{color:#d2d9ec!important;font-size:11px!important;margin-top:14px!important}.status-card{background:#fff;color:var(--ink);border-radius:19px;padding:21px;box-shadow:0 24px 55px rgba(0,0,0,.2)}.overline{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.12em;text-transform:uppercase}.status-card h2{font-size:19px;letter-spacing:-.025em;margin:5px 0 12px}.status-line{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:13px 0}.status-line strong{font-size:13px}.status-line small{display:block;font-size:10px;color:var(--muted)}.tag{background:var(--greenbg);color:var(--green);border-radius:99px;padding:5px 8px;font-size:10px;font-weight:800;white-space:nowrap}.tag.goldtag{background:var(--goldsoft);color:#755700}.status-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:13px;font-size:11px;color:var(--muted)}.status-bottom b{font-size:13px;color:var(--ink)}.section{padding:42px 0}.section.grey{background:#eef1f7}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:20px}.kicker{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#80600a;font-weight:850}.section h2{margin:4px 0 0;font-size:27px;letter-spacing:-.035em}.sectionhead p{margin:0;color:var(--muted);font-size:12px;max-width:440px}.courses{display:grid;grid-template-columns:repeat(5,1fr);gap:11px}.course{border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;background:#fff;padding:15px}.course strong{color:var(--navy);font-size:14px}.course p{color:var(--muted);font-size:11px;margin:9px 0}.course small{display:inline-block;background:#f2f4f9;border-radius:7px;color:#495572;font-weight:750;font-size:10px;padding:5px 7px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}.step em{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--goldsoft);font-style:normal;color:#705300;font-size:11px;font-weight:850}.step strong{display:block;margin:10px 0 4px;font-size:13px}.step p{font-size:11px;color:var(--muted);margin:0}.rules{display:grid;grid-template-columns:.75fr 1.25fr;gap:13px}.fee,.rulebox{border:1px solid var(--line);background:#fff;border-radius:15px;padding:18px}.fee{background:var(--navy);color:#fff}.fee small{font-size:10px;color:#cbd2e8;text-transform:uppercase;letter-spacing:.11em}.fee strong{display:block;color:var(--gold);font-size:30px;letter-spacing:-.04em;margin:3px 0}.fee p{font-size:11px;color:#e1e6f3;margin:0}.rulebox strong{font-size:13px}.rulebox ul{padding-left:17px;margin:8px 0 0;color:#4f5b77;font-size:11px}.rulebox li{padding:2px 0}.dash{padding:31px 0 48px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}.welcome h1{font-size:26px;letter-spacing:-.04em;margin:3px 0}.welcome p{margin:0;color:var(--muted);font-size:11px}.workspace{display:grid;grid-template-columns:1.55fr .75fr;gap:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.panelhead h2{font-size:15px;margin:0}.panelhead small{font-size:10px;color:var(--muted)}.course-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.course-row:first-of-type{border-top:0}.course-row strong{font-size:12px}.course-row p{margin:3px 0 0;font-size:10px;color:var(--muted)}.rowright{text-align:right}.rowright .btn{padding:8px 11px;font-size:10px}.mini-tag{display:inline-flex;margin-bottom:4px;background:var(--greenbg);color:var(--green);border-radius:99px;padding:4px 7px;font-size:9px;font-weight:850}.mini-tag.wait{background:#f1f3f8;color:#606b85}.mini-tag.done{background:var(--bluebg);color:#354c9b}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{padding:11px;border:1px solid var(--line);border-radius:10px}.stat small{font-size:9px;color:var(--muted)}.stat strong{display:block;font-size:17px}.leader{margin-top:9px;background:var(--navy);color:#fff;border-radius:11px;padding:12px}.leader small{font-size:9px;color:#cbd2e8}.leader b{display:block;font-size:19px}.leader a{color:var(--gold);font-size:10px;font-weight:750;text-decoration:none}.cert-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.cert-row strong{font-size:11px}.cert-row .btn{font-size:10px;padding:8px 10px}.exam{padding-bottom:40px}.exam-head{position:sticky;top:0;background:rgba(245,247,251,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:2}.examheadrow{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:15px}.examcourse{color:var(--navy);font-weight:850;font-size:13px}.examcourse small{display:block;color:var(--muted);font-weight:500;font-size:10px}.clock{display:flex;align-items:center;gap:8px;background:var(--navy);color:white;border-radius:10px;padding:8px 11px;font-size:16px;font-weight:850;font-variant-numeric:tabular-nums}.clock small{color:#cbd2e8;font-size:8px;letter-spacing:.09em}.examgrid{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:13px;margin-top:15px}.question{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:21px}.qtop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:10px;font-weight:750}.qbadge{background:var(--goldsoft);color:#775800;padding:5px 8px;border-radius:7px}.question h2{font-size:19px;line-height:1.45;letter-spacing:-.02em;margin:18px 0}.option{display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}.option:hover{background:#f9faff;border-color:#aab5d0}.option.sel{background:#f0f2fc;border-color:var(--navy);box-shadow:0 0 0 2px rgba(29,45,112,.08)}.letter{width:23px;height:23px;display:grid;place-items:center;flex:none;border:1px solid #d5dceb;border-radius:7px;font-size:10px;font-weight:850;color:#59647e}.sel .letter{background:var(--navy);border-color:var(--navy);color:#fff}.save{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--green);margin-top:12px}.save i{width:7px;height:7px;border-radius:50%;background:#26a269}.qnav{display:flex;justify-content:space-between;gap:10px;margin-top:17px}.qnav .btn{font-size:10px;padding:9px 12px}.examaside{display:grid;gap:11px;align-content:start}.examaside .panel{padding:15px}.examaside h3{font-size:12px;margin:0}.examaside p{font-size:9px;color:var(--muted);margin:2px 0 11px}.qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.qgrid button{aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:7px;color:#52607d;font-size:10px;font-weight:800}.qgrid button.answered{background:var(--navy);border-color:var(--navy);color:#fff}.qgrid button.current{outline:2px solid var(--gold);outline-offset:1px}.progress{height:6px;background:#edf0f5;border-radius:99px;margin:11px 0 4px;overflow:hidden}.progress i{display:block;width:35%;height:100%;background:var(--navy)}.submit{width:100%;margin-top:9px}.exam-note{font-size:9px;color:#59647e;background:#f3f5fa;border-radius:9px;padding:10px;margin-top:9px}.certpage{padding:30px 0 45px}.certlayout{display:grid;grid-template-columns:.7fr 1.3fr;gap:15px;align-items:start}.verify{padding:27px 20px;text-align:center}.verified{width:44px;height:44px;display:grid;place-items:center;margin:0 auto 12px;background:var(--greenbg);color:var(--green);border-radius:50%;font-weight:900;font-size:22px}.verify h1{margin:0;font-size:19px;color:var(--navy)}.verify p{font-size:10px;color:var(--muted)}.award{padding:10px;border-radius:9px;background:var(--goldsoft);font-size:11px;font-weight:800}.cert{position:relative;min-height:350px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:25px 28px;text-align:center;box-shadow:var(--shadow);overflow:hidden}.cert:before{content:"";position:absolute;left:-56px;top:-70px;width:170px;height:170px;transform:rotate(45deg);background:var(--navy)}.cert:after{content:"";position:absolute;right:-66px;bottom:-75px;width:190px;height:190px;transform:rotate(45deg);background:var(--gold)}.certbrand{position:relative;z-index:1;display:inline-grid;place-items:center;width:45px;height:45px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:12px;font-weight:900}.cert small{display:block;color:#80600a;font-size:8px;letter-spacing:.12em;font-weight:800;margin-top:11px}.cert h2{font-family:Georgia,serif;font-size:32px;letter-spacing:.08em;color:var(--navy);margin:4px 0}.cert .script{font-family:Georgia,serif;color:var(--navy);font-size:18px;font-style:italic}.cert .student{font-family:Georgia,serif;font-weight:700;font-size:27px;margin:7px 0 2px}.cert hr{width:60%;border:0;border-top:2px solid var(--gold);margin:10px auto}.cert .awardline{display:inline-block;margin:8px auto;padding:8px 20px;background:var(--navy);color:#fff;border-radius:7px;font-size:11px;font-weight:800}.cert p{font-size:9px;color:var(--muted);margin:7px}.cert-meta{display:flex;justify-content:space-between;gap:12px;position:relative;z-index:1;margin-top:21px;text-align:left}.cert-meta span{border-top:1px solid #8d96aa;padding-top:5px;font-size:8px;color:var(--muted);min-width:130px}.cert-meta b{display:block;color:var(--ink);font-size:9px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px;font-size:11px;box-shadow:var(--shadow);display:none}.toast.show{display:block}button:focus-visible,a:focus-visible{outline:3px solid #dfa900;outline-offset:3px}
+@media(max-width:900px){.courses{grid-template-columns:repeat(3,1fr)}.hero-grid{gap:27px}.examgrid{grid-template-columns:minmax(0,1fr) 220px}}
+@media(max-width:680px){.shell{padding:0 16px}.headrow{height:66px}.links{display:none}.previewbar{display:block;padding-top:13px}.tabs{margin-top:9px}.tabs button{flex:1;padding:8px 4px;font-size:9px}.hero{padding:32px 0}.hero-grid{grid-template-columns:1fr;gap:24px}.hero h1{font-size:42px}.hero p{font-size:13px}.status-card{padding:17px}.section{padding:32px 0}.sectionhead{display:block}.section h2{font-size:23px}.sectionhead p{margin-top:6px}.courses{grid-template-columns:repeat(2,1fr);gap:8px}.course{padding:12px}.courses .course:last-child{grid-column:span 2}.steps{grid-template-columns:1fr;gap:8px}.rules{grid-template-columns:1fr}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:23px}.workspace{grid-template-columns:1fr}.panel{padding:15px}.examheadrow{min-height:57px}.clock small{display:none}.examgrid{display:flex;flex-direction:column;gap:9px}.examaside{display:contents}.examaside .panel:first-child{order:0}.question{order:1;padding:17px}.examaside .panel:last-child{order:2}.qgrid{grid-template-columns:repeat(8,1fr)}.question h2{font-size:17px}.certlayout{grid-template-columns:1fr}.cert{min-height:320px;padding:22px 18px}.cert .student{font-size:22px}.cert-meta span{min-width:0}.verify{padding:18px}.status-bottom{font-size:10px}}
+@media(max-width:380px){.shell{padding:0 11px}.logo{width:37px;height:37px}.brand{font-size:12px}.brand small{font-size:8px}.headbtn{padding:8px;font-size:10px}.hero h1{font-size:36px}.hero{padding:26px 0}.tabs button{font-size:8px}.qgrid{grid-template-columns:repeat(5,1fr)}.cert h2{font-size:27px}}
+.tabs{overflow-x:auto;max-width:100%}.tabs button{white-space:nowrap}.flow{max-width:760px;margin:22px auto 45px}.flow h1{font-size:25px;letter-spacing:-.035em;margin:3px 0}.flow .intro{font-size:12px;color:var(--muted);margin:0 0 17px}.flow label{display:block;margin:12px 0 5px;font-size:11px;font-weight:750}.flow input{width:100%;padding:11px 12px;border:1px solid #cbd2e0;border-radius:9px;font:inherit;font-size:13px;background:white}.flow input:focus{outline:3px solid rgba(36,55,117,.12);border-color:#5c70b1}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}.wide{grid-column:1/-1}.stepbar{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:15px}.stepbar span{height:5px;border-radius:9px;background:#e7eaf1}.stepbar span.done{background:var(--navy)}.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.checkcourse{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}.checkcourse strong{font-size:11px;color:var(--navy)}.checkcourse small{display:block;color:var(--muted);font-size:9px}.checkcourse input{width:17px;height:17px;accent-color:var(--navy)}.checkcourse:has(input:checked){background:#f3f5fc;border-color:#8995bd}.reviewdata{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}.reviewdata div{background:#f6f7fb;border-radius:9px;padding:10px}.reviewdata small{display:block;color:var(--muted);font-size:9px}.reviewdata b{font-size:11px}.paytotal{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:13px;margin-top:13px}.paytotal b{font-size:18px;color:var(--navy)}.resulthero{display:flex;align-items:center;gap:13px;background:var(--navy);color:#fff;border-radius:14px;padding:17px;margin-bottom:13px}.scorebubble{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--navy);font-size:14px;font-weight:900;flex:none}.resulthero h2{color:white;font-size:16px;margin:0}.resulthero p{font-size:10px;color:#cbd2e8;margin:2px 0 0}.rankrow{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:9px;border-top:1px solid var(--line);padding:9px 2px;font-size:10px}.ranknum{width:25px;height:25px;background:#f0f2f7;border-radius:8px;display:grid;place-items:center;font-weight:800}.rankrow.me{background:var(--goldsoft);border-radius:8px;padding:9px 7px}.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e8ecfa;color:var(--navy);font-size:9px;font-weight:800}.rankperson{display:flex;align-items:center;gap:8px}.flowactions{display:flex;gap:8px;margin-top:14px}.flowactions .btn{flex:1}.verifyid{font-size:9px;color:var(--muted);overflow-wrap:anywhere}.info-list{display:grid;gap:8px;margin-top:12px}.info-list div{border:1px solid var(--line);border-radius:9px;padding:10px;font-size:10px}.info-list b{display:block;font-size:10px;color:var(--navy)}
+
+[hidden]{display:none!important}
+.logo{overflow:hidden;background:#fff;flex:none}.logo img{width:100%;height:100%;object-fit:cover;display:block}
+a.headbtn{text-decoration:none;display:inline-block;white-space:nowrap}.headacts{display:flex;gap:7px}
+.btn{font-family:inherit;min-height:44px;font-size:13px}.btn:disabled{opacity:.45;cursor:default}
+.btn.block{width:100%;margin-top:9px}
+.units{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}.units div{background:var(--bg);border-radius:10px;padding:8px 0;text-align:center;font-size:11px;color:var(--muted)}.units b{display:block;font-size:26px;color:var(--navy);font-variant-numeric:tabular-nums}
+#until{font-size:11px;color:var(--muted);margin:0 0 10px}
+.flow{padding:0 16px}.flow input{font-size:16px}.flow.slim{max-width:460px}
+.msg{background:var(--goldsoft);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+.checkline{display:flex!important;gap:9px;align-items:flex-start;font-weight:400!important;font-size:12px!important}.flow .checkline input{width:18px;height:18px;flex:none;margin:1px 0 0;accent-color:var(--navy)}
+.checkcourse{margin:0!important;min-height:52px}.flow .checkcourse input{width:19px;height:19px;flex:none}
+.reviewdata div{overflow-wrap:anywhere}
+.center{text-align:center}.big{font-size:32px;font-weight:800;color:var(--navy);margin:6px 0}
+footer{text-align:center;padding:22px 16px 30px;font-size:12px;color:var(--muted)}footer a{color:var(--navy)}
+
+.flow .checkcourse{display:flex;gap:10px}.checkcourse strong{font-size:13px}.checkcourse small{font-size:11px}
+.dash.shell{padding-left:25px;padding-right:25px}@media(max-width:680px){.dash.shell{padding:24px 16px 40px}}
+.course-row p.score{color:var(--navy);font-size:16px}
+#msg{max-width:728px;margin:0 auto 20px}
+.muted{color:var(--muted);font-size:12px}
+.course-row strong{font-size:14px}.course-row p{font-size:12px}.mini-tag{font-size:10px;margin-right:8px}
+.rowright{display:grid;gap:6px}.rowright .btn{font-size:12px}
+.score{font-size:16px!important;font-weight:850;color:var(--navy);margin-top:4px!important}
+#certCard{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}#certCard h2{font-size:14px;margin:0 0 4px}
+#certCard button{width:100%;min-height:44px;margin-top:8px;border-radius:10px;border:1px solid var(--navy);background:var(--navy);color:#fff;font:800 13px inherit;font-family:inherit;cursor:pointer}#certCard button.alt{background:#fff;color:var(--navy);border-color:var(--line)}#certCard a{color:var(--navy)}
+.exam-head{margin:0}.clock #clock{min-width:56px}.clock.low,.clock:has(#clock.low){background:#b42318}
+#question{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:750}.option{font-size:15px;min-height:48px;overflow-wrap:anywhere}.letter{font-size:11px}
+.save{font-size:12px;min-height:20px}.save i{display:none}.qnav .btn{font-size:13px;flex:1}
+.qgrid button{min-height:36px;font-size:12px;padding:0;cursor:pointer}.progress i{width:0}.examaside p{font-size:11px}
+.overlay{position:fixed;inset:0;background:rgba(8,11,99,.55);display:grid;place-items:center;padding:18px;z-index:5}.overlay .panel{max-width:380px;width:100%}
+.item{border-top:1px solid var(--line);padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.item div{margin-top:4px}
+.right{color:var(--green);font-weight:700}.wrong{color:#b42318}
+.rank{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:11px 4px;font-size:13px}.rank.mine{background:var(--goldsoft);border-radius:8px;padding:11px 8px}
+.rules ul{font-size:12px}
+@media(max-width:680px){.examaside .panel:first-child{order:2}.examaside .panel:last-child{order:3}.headbtn{font-size:11px}.brand{font-size:13px}.brand small{font-size:8px}.course-row{grid-template-columns:1fr}.rowright{text-align:left}.rowright .btn{width:100%}}
+@media(max-width:420px){.brand>span:last-child{font-size:11px}.brand small{display:none}.checks,.formgrid,.reviewdata{grid-template-columns:1fr}.flow .wide{grid-column:auto}}
+</style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a href="/" class="brand"><img src="assets/AET%20LOGO.jpg" alt=""><span><b>AET E-Test Challenge</b><small>Student space</small></span></a>
-    <nav aria-label="Main">
-      <a class="btn gold small" id="toRegister" data-page="challenge" href="challenge.html">Register</a>
-      <a class="btn ghost small" href="https://wa.me/2348050804036">Help</a>
-    </nav>
-  </div>
-</header>
-
+<div class="goldline"></div>
+<header class="head"><div class="shell headrow"><a href="/" class="brand"><span class="logo"><img src="assets/AET%20LOGO.jpg" alt=""></span><span>Academic Excellence Team<small>FUTMINNA · E-Test Challenge</small></span></a><div class="headacts"><a class="headbtn gold" id="toRegister" data-page="challenge" href="challenge.html">Register</a> <a class="headbtn" href="https://wa.me/2348050804036">Need help?</a></div></div></header>
 <main>
-<form class="flow slim" id="login" hidden>
-  <div class="card">
-    <span class="kicker">Student login</span>
-    <h1>Welcome back</h1>
-    <p class="intro">Log in with the AET number you got after paying, and the password you created.</p>
-    <div class="fields">
-      <div class="field"><label for="reg">AET number</label><input id="reg" placeholder="AET001" autocapitalize="characters" autocomplete="username" required></div>
-      <div class="field"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required></div>
-    </div>
-    <div class="actions"><button class="btn navy block" id="loginBtn">Log in</button></div>
-    <p class="muted" style="margin-top:16px">Forgot your password? <a href="https://wa.me/2348050804036">Message AET</a> from your registered WhatsApp number.</p>
-    <p class="muted" style="margin-top:6px">Only one phone can be logged in at a time.</p>
-  </div>
-</form>
+<form class="flow slim" id="login" hidden><div class="panel">
+  <div class="kicker">Student login</div><h1>Welcome back</h1><p class="intro">Use your AET number and password.</p>
+  <label for="reg">Registration number</label><input id="reg" placeholder="AET001" autocapitalize="characters" required>
+  <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+  <button class="btn navy block" id="loginBtn">Log in</button>
+  <p class="muted">Forgot your password? <a href="https://wa.me/2348050804036">Message AET</a> from your registered number.</p>
+</div></form>
 
-<section id="home" class="dash" hidden>
-  <div class="wrap">
-    <div class="welcome"><span class="kicker">Your student space</span><h1 id="hello"></h1><p id="who"></p></div>
-    <div class="dash-grid">
-      <section class="panel" aria-labelledby="myCourses">
-        <div class="panel-head"><h2 id="myCourses">My courses</h2><small id="count"></small></div>
-        <div id="courses"></div>
-      </section>
-      <aside class="panel" aria-labelledby="progressTitle">
-        <div class="panel-head"><h2 id="progressTitle">Season progress</h2></div>
-        <div class="stats">
-          <div class="stat"><small>Courses chosen</small><strong id="chosenN"></strong></div>
-          <div class="stat"><small>Tests done</small><strong id="doneN"></strong></div>
-        </div>
-        <div class="leader" id="leader" hidden><small id="lastName"></small><b id="lastScore"></b><a href="#" id="lastBoard">See the course leaderboard</a></div>
-        <div class="side-actions"><button class="btn line" id="refresh" type="button">Refresh</button><button class="btn line" id="out" type="button">Sign out</button></div>
-        <div class="helpbox"><b>Test day tips</b><span>Tests open 2 pm to 10 pm on each course day. Use good network, charge your phone and start early.</span></div>
-      </aside>
-    </div>
+<section id="home" class="dash shell" hidden>
+  <div class="welcome"><div><div class="kicker">Your student space</div><h1 id="hello"></h1><p id="who"></p></div></div>
+  <div class="workspace">
+    <section class="panel"><div class="panelhead"><h2>My courses</h2><small id="count"></small></div><div id="courses"></div></section>
+    <aside class="panel"><div class="panelhead"><h2>Season progress</h2></div>
+      <div class="stats"><div class="stat"><small>Courses chosen</small><strong id="chosenN"></strong></div><div class="stat"><small>Tests done</small><strong id="doneN"></strong></div></div>
+      <div class="leader" id="leader" hidden><small id="lastName"></small><b id="lastScore"></b><a href="#" id="lastBoard">See course leaderboard →</a></div>
+      <button class="btn line block" id="refresh">Refresh</button><button class="btn line block" id="out">Sign out</button>
+    </aside>
   </div>
 </section>
 
 <section id="review" class="flow" hidden>
-  <div class="card"><h1 id="infoTitle"></h1><div id="info"></div></div>
-  <div class="actions"><button class="btn navy block" id="infoBack" type="button">Back to my courses</button></div>
+  <div class="panel"><h1 id="infoTitle"></h1><div id="info"></div></div>
+  <button class="btn navy block" id="infoBack">Back to my courses</button>
 </section>
 
 <section id="rules" class="flow slim" hidden>
-  <div class="card">
-    <span class="kicker">Read before you start</span>
-    <h1 id="rulesTitle" style="margin:4px 0 16px"></h1>
-    <ul class="rule-list" id="rulesList"></ul>
-    <div class="actions"><button class="btn line" id="notYet" type="button">Not yet</button><button class="btn gold" id="start" type="button">Start test</button></div>
+  <div class="panel">
+    <div class="kicker">Read before you start</div><h1 id="rulesTitle"></h1>
+    <ul id="rulesList"></ul>
+    <div class="flowactions"><button class="btn line" id="notYet">Not yet</button><button class="btn navy" id="start">Start now</button></div>
   </div>
 </section>
 
-<section id="test" hidden>
-  <div class="exam-bar">
-    <div class="wrap">
-      <div class="exam-course"><span id="title"></span><small id="place"></small></div>
-      <div class="clock"><small>Time left</small><span id="clock" role="timer" aria-live="off"></span></div>
-    </div>
-    <div class="exam-progress" aria-hidden="true"><i id="fill"></i></div>
-  </div>
-  <div class="wrap exam-body">
-    <section class="question" aria-labelledby="question">
+<section id="test" class="exam" hidden>
+  <div class="exam-head"><div class="shell examheadrow"><div class="examcourse"><span id="title"></span><small id="place"></small></div><div class="clock">◷ <span id="clock" role="timer"></span> <small>LEFT</small></div></div></div>
+  <div class="shell examgrid">
+    <section class="question">
       <div class="qtop"><span class="qbadge" id="qnum"></span><span id="qmarks"></span></div>
-      <h2 id="question"></h2>
-      <div id="options" role="group" aria-label="Answer options"></div>
+      <h2 id="question"></h2><div id="options"></div>
       <div class="save" id="saved" role="status"></div>
-      <div class="qnav"><button class="btn line" id="prev" type="button">Previous</button><button class="btn navy" id="next" type="button">Next</button></div>
+      <div class="qnav"><button class="btn line" id="prev">← Previous</button><button class="btn navy" id="next">Next →</button></div>
     </section>
-    <aside class="panel navigator">
-      <h3>All questions</h3>
-      <div class="legend"><span><i class="a"></i>Answered</span><span><i></i>Not yet</span><span><i class="c"></i>Current</span></div>
-      <div class="qgrid" id="grid"></div>
-      <p id="answered"></p>
-      <button class="btn gold block" id="submit" type="button">Review and submit</button>
-      <p class="exam-note">Your answers save as you go. Keep this page open until you see &quot;Test submitted&quot;.</p>
+    <aside class="examaside">
+      <section class="panel"><h3>Question navigator</h3><p>Dark: answered. Gold ring: current.</p><div class="qgrid" id="grid"></div><div class="progress"><i id="fill"></i></div><p id="answered"></p><button class="btn navy submit" id="submit">Review &amp; submit</button></section>
+      <section class="panel"><h3>Answer status</h3><div class="exam-note">Your answers save as you go. Keep this page open until submission is confirmed.</div></section>
     </aside>
   </div>
-  <div class="overlay" id="sure" hidden role="dialog" aria-modal="true" aria-labelledby="sureTitle">
-    <div class="card center"><h1 id="sureTitle">Submit your test?</h1><p class="intro" id="sureText"></p><div class="actions"><button class="btn line" id="no" type="button">Go back</button><button class="btn navy" id="yes" type="button">Yes, submit</button></div></div>
-  </div>
+  <div class="overlay" id="sure" hidden><div class="panel center"><h1>Submit now?</h1><p id="sureText"></p><div class="flowactions"><button class="btn line" id="no">Go back</button><button class="btn navy" id="yes">Yes, submit</button></div></div></div>
 </section>
 
 <section id="done" class="flow slim" hidden>
-  <div class="card center" aria-live="polite"><div class="badge-ok" aria-hidden="true">&#10003;</div><h1 id="doneTitle"></h1><p class="intro" id="doneText"></p><button class="btn navy block" id="back" type="button">Back to my courses</button></div>
+  <div class="panel verify"><div class="verified">✓</div><h1 id="doneTitle"></h1><p id="doneText"></p><button class="btn navy block" id="back">Back to my courses</button></div>
 </section>
 
-<div class="msg" id="msg" hidden role="status"></div>
+<div class="msg" id="msg" hidden></div>
 </main>
-<footer>Need help? <a href="https://wa.me/2348050804036">WhatsApp AET</a> · <a href="/">AET Academic Hub</a></footer>
-
 <script>
 (function () {
   var API = "https://mhypbnstjyzfcnohdkse.supabase.co/functions/v1/comp-api-ts";
@@ -133,7 +130,6 @@
   function show(name) {
     ["login", "home", "review", "rules", "test", "done"].forEach(function (s) { $(s).hidden = s !== name; });
     $("toRegister").hidden = name !== "login";
-    document.body.classList.toggle("in-test", name === "test");
     window.scrollTo(0, 0);
   }
   function say(t) { $("msg").textContent = t || ""; $("msg").hidden = !t; }
@@ -162,24 +158,23 @@
   function button(text, cls, fn) { var b = el("button", text, "btn " + cls); b.type = "button"; b.onclick = fn; return b; }
   function row(tag, cls, title, lines) {
     var r = el("div", "", "course-row"), left = el("div", ""), right = el("div", "", "rowright");
-    var head = el("div", ""); head.append(el("strong", title), el("span", tag, "mini-tag " + cls)); left.append(head);
+    var head = el("div", ""); head.append(el("span", tag, "mini-tag " + cls), el("strong", title)); left.append(head);
     lines.forEach(function (t) { left.append(el("p", t)); });
     r.append(left, right); return { row: r, left: left, right: right };
   }
   function home(d) {
-    $("hello").textContent = "Welcome, " + d.first_name; $("who").textContent = d.reg_no + " · Your courses, test days and results";
+    $("hello").textContent = "Welcome, " + d.first_name; $("who").textContent = d.reg_no + " · Your courses, schedule and results";
     var box = $("courses"); box.textContent = "";
     var done = 0, last = null;
     d.courses.forEach(function (c) {
       var lines = [c.questions + " questions · " + c.minutes + " minutes"];
       if (c.opens_at) lines.push(when(c.opens_at) + " to " + when(c.closes_at));
-      else if (c.status === "not_set") lines.push("AET will announce the test day soon.");
-      if (c.status === "submitted") lines.push("Test submitted. Your result comes when AET releases it.");
+      if (c.status === "submitted") lines.push("Test submitted. Result pending.");
       var kind = c.status === "result" || c.status === "submitted" ? "done" : c.status === "available" || c.status === "in_progress" ? "" : "wait";
       var r = row(WORDS[c.status], kind, c.code + " · " + NAMES[c.code], lines);
       if (kind === "done") done++;
       if (c.status === "available" || c.status === "in_progress") {
-        r.right.append(button(c.status === "available" ? "Start test" : "Continue test", "gold", function () {
+        r.right.append(button(c.status === "available" ? "Start test" : "Continue test", "navy", function () {
           say(""); if (c.status === "in_progress") { chosen = c; begin(); } else rules(c);
         }));
       }
@@ -190,7 +185,6 @@
         r.right.append(button("See corrections", "line", function () { review(c); }));
       }
       if (c.released) r.right.append(button("Leaderboard", "line", function () { board(c.code); }));
-      if (!r.right.children.length) r.right.remove();
       box.append(r.row);
     });
     if (d.all_released) {
@@ -204,7 +198,7 @@
     $("chosenN").textContent = d.courses.length + " of 5"; $("doneN").textContent = done + " of " + d.courses.length;
     $("leader").hidden = !last;
     if (last) {
-      $("lastName").textContent = "Latest result · " + last.code; $("lastScore").textContent = last.result.percent + "%";
+      $("lastName").textContent = last.code + " result"; $("lastScore").textContent = last.result.percent + "%";
       $("lastBoard").onclick = function (e) { e.preventDefault(); board(last.code); };
     }
     show("home");
@@ -217,7 +211,7 @@
       $("infoTitle").textContent = course + " corrections";
       var box = $("info"); box.textContent = "";
       var hero = el("div", "", "resulthero"), words = el("div", "");
-      words.append(el("h2", course + " · " + NAMES[course]), el("p", c.result.score + " of " + c.result.total + " marks"));
+      words.append(el("h2", course + " result"), el("p", c.result.score + " of " + c.result.total + " marks"));
       hero.append(el("span", c.result.percent + "%", "scorebubble"), words); box.append(hero);
       d.questions.forEach(function (q, i) {
         var item = el("div", "", "item");
@@ -251,9 +245,9 @@
   }
 
   function rules(c) {
-    chosen = c; $("rulesTitle").textContent = c.code + " · " + NAMES[c.code];
+    chosen = c; $("rulesTitle").textContent = c.code + ": read before you start";
     var ul = $("rulesList"); ul.textContent = "";
-    [c.questions + " questions, " + c.minutes + " minutes, " + c.marks + " mark(s) each.", "Wrong answers don't lose marks. Unanswered questions score zero.", "You get one attempt only.",
+    [c.questions + " questions, " + c.minutes + " minutes, " + c.marks + " mark(s) each.", "No negative marking. Unanswered scores zero.", "One attempt only.",
       "Once you start, the clock does not stop, even if your network or phone goes off.", "When time ends, your test submits itself.", "Stay on this screen. AET can see how often you leave it."]
       .forEach(function (t) { ul.append(el("li", t)); });
     $("start").disabled = false; show("rules");
@@ -292,7 +286,7 @@
   function draw() {
     var q = test.questions[at], n = test.questions.length;
     $("place").textContent = "Question " + (at + 1) + " of " + n;
-    $("qnum").textContent = "QUESTION " + (at + 1) + " OF " + n;
+    $("qnum").textContent = "QUESTION " + (at + 1);
     $("qmarks").textContent = chosen.marks + (Number(chosen.marks) === 1 ? " mark" : " marks");
     $("question").textContent = q.q; maths($("question"));
     var box = $("options"); box.textContent = "";
@@ -312,7 +306,6 @@
     test.questions.forEach(function (x, i) {
       var b = el("button", i + 1, (answers[i] !== undefined ? "answered" : "") + (i === at ? " current" : ""));
       b.type = "button"; b.setAttribute("aria-label", "Question " + (i + 1) + (answers[i] !== undefined ? ", answered" : ", not answered"));
-      if (i === at) b.setAttribute("aria-current", "true");
       b.onclick = function () { at = i; draw(); $("question").scrollIntoView({ block: "center" }); };
       grid.append(b);
     });
@@ -324,8 +317,8 @@
     $("fill").style.width = got / test.questions.length * 100 + "%";
     $("answered").textContent = got + " of " + test.questions.length + " answered";
     var waiting = Object.keys(pending).length;
-    $("saved").textContent = bad ? "Not saved yet. Check your network. Retrying..." : waiting ? "Saving..." : answers[at] !== undefined ? "Answer saved ✓" : "Not answered yet";
-    $("saved").style.color = bad ? "var(--bad)" : answers[at] === undefined ? "var(--muted)" : "";
+    $("saved").textContent = bad ? "NOT SAVED yet. Check your network. Retrying..." : waiting ? "Saving..." : answers[at] !== undefined ? "Saved ✓" : "Not answered yet";
+    $("saved").style.color = bad ? "#b42318" : "";
   }
 
   function flush() {
@@ -346,11 +339,6 @@
   }
 
   function stop() { clearInterval(ticker); clearTimeout(retry); test = null; }
-  function closeOut(id, title, text) {
-    stop(); store.set("comp-" + id, null); say("");
-    $("doneTitle").textContent = title; $("doneText").textContent = text;
-    show("done");
-  }
   function finish(timeUp) {
     if (!test) return;
     finishing = true; clearTimeout(retry);
@@ -358,12 +346,13 @@
     say(timeUp ? "Time is up. Submitting..." : "Submitting...");
     var id = test.attempt;
     call({ action: "submit", attempt: id, answers: answers, away: away }).then(function () {
-      closeOut(id, "Test submitted", timeUp ? "Your time ended. Answers saved in time were marked. Results come when AET releases them." : "Well done. Results come when AET releases them.");
+      stop(); store.set("comp-" + id, null); say("");
+      $("doneTitle").textContent = "Test submitted";
+      $("doneText").textContent = timeUp ? "Your time ended. Answers saved in time were marked. Results come later." : "Results come after AET releases them.";
+      show("done");
     }).catch(function (e) {
       if (e.status === 401) return fail(e);
-      // the server already closed this attempt, so retrying can never succeed
-      if (e.status === 409) return closeOut(id, "Test closed", "This test was already submitted or its time ended. Answers saved in time were marked.");
-      say(e.status ? "Not submitted yet: " + e.message + " Keep this page open. Retrying..." : "Not submitted yet: no network. Keep this page open. Retrying...");
+      say("Not submitted yet: no network. Keep this page open. Retrying...");
       retry = setTimeout(function () { finish(timeUp); }, 4000);
     });
   }
@@ -381,9 +370,9 @@
   $("submit").onclick = function () {
     var left = test.questions.length - Object.keys(answers).length;
     $("sureText").textContent = (left ? left + " question(s) not answered. " : "All questions answered. ") + "You cannot reopen the test after submitting.";
-    $("sure").hidden = false; $("no").focus();
+    $("sure").hidden = false; $("sure").scrollIntoView();
   };
-  $("no").onclick = function () { $("sure").hidden = true; $("submit").focus(); };
+  $("no").onclick = function () { $("sure").hidden = true; };
   $("yes").onclick = function () { finish(false); };
   window.addEventListener("online", flush);
   document.addEventListener("visibilitychange", function () {
