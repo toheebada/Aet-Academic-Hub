@@ -68,6 +68,7 @@
   <div class="card">
     <button id="add">Add late student</button><button class="alt" id="csv">Download list</button><button class="alt" id="refresh">Refresh</button>
     <label for="search">Search name, number, matric or phone</label><input id="search">
+    <label style="font-size:14px"><input type="checkbox" id="unpaidOnly" style="width:auto"> Show unpaid tries only</label>
     <div id="people"></div>
   </div>
   <div class="card"><h2>Admin record (last 30)</h2><div id="log" class="muted"></div></div>
@@ -109,6 +110,7 @@
 
   <div class="card">
     <label for="q_filter">Search question or topic</label><input id="q_filter">
+    <div id="q_pick" hidden><button type="button" class="alt" id="q_all">Select all shown</button><button type="button" id="q_del">Delete selected</button></div>
     <div id="q_list"></div>
   </div>
   </div>
@@ -167,6 +169,7 @@
   function draw() {
     var q = $("search").value.trim().toLowerCase(); $("people").textContent = "";
     people.filter(function (p) {
+      if ($("unpaidOnly").checked && p.status !== "pending") return false;
       return !q || [p.reg_no, p.full_name, p.matric_no, p.phone].join(" ").toLowerCase().indexOf(q) > -1;
     }).forEach(function (p) {
       var d = document.createElement("div"); d.className = "person";
@@ -183,6 +186,9 @@
       if (p.status !== "pending") d.append(button(p.status === "disabled" ? "Enable" : "Disable", function () {
         var off = p.status !== "disabled";
         if (confirm((off ? "Disable " : "Enable ") + p.full_name + "?")) call({ action: "access", id: p.id, disabled: off }).then(load).catch(fail);
+      }));
+      if (p.status === "pending") d.append(button("Delete try", function () {
+        if (confirm("Delete the unpaid try by " + p.full_name + "?")) call({ action: "unpaid_delete", id: p.id }).then(function () { say("Deleted"); return load(); }).catch(function (e) { load(); fail(e); });
       }));
       $("people").append(d);
     });
@@ -215,6 +221,7 @@
   $("cancel").onclick = function () { $("editor").hidden = true; };
   $("refresh").onclick = load;
   $("search").oninput = draw;
+  $("unpaidOnly").onchange = draw;
   $("editor").onsubmit = function (e) {
     e.preventDefault();
     var body = editing ? { action: "edit", id: editing.id } : { action: "add", password: $("password").value };
@@ -261,6 +268,11 @@
     if (!rows.length) list.append(el("p", "Nothing to show.", "muted"));
     rows.forEach(function (q, i) {
       var box = el("div", "", "q");
+      if (!student && !c.locked) {
+        var tick = el("input", ""), line = el("label", " Select");
+        tick.type = "checkbox"; tick.value = q.id; tick.className = "tick"; tick.style.width = "auto"; tick.onchange = countTicks;
+        line.prepend(tick); box.append(line);
+      }
       if (!student && q.topic) box.append(el("span", q.topic, "tag"));
       box.append(el("div", (i + 1) + ". " + q.question));
       var opts = q.options.map(function (o, k) { return { text: o, right: k === q.answer }; });
@@ -277,7 +289,25 @@
       list.append(box);
     });
     maths(list);
+    Q("pick").hidden = student || c.locked || !rows.length;
+    countTicks();
   }
+  function ticks() { return Array.prototype.slice.call(document.querySelectorAll("#q_list .tick")); }
+  function chosenIds() { return ticks().filter(function (t) { return t.checked; }).map(function (t) { return t.value; }); }
+  function countTicks() {
+    var n = chosenIds().length;
+    Q("del").textContent = "Delete selected (" + n + ")"; Q("del").disabled = !n; Q("del").style.opacity = n ? 1 : 0.45;
+    Q("all").textContent = n && n === ticks().length ? "Clear selection" : "Select all shown";
+  }
+  Q("all").onclick = function () {
+    var on = chosenIds().length < ticks().length;
+    ticks().forEach(function (t) { t.checked = on; }); countTicks();
+  };
+  Q("del").onclick = function () {
+    var ids = chosenIds(), c = current();
+    if (confirm("Delete " + ids.length + " " + c.code + " question(s)? This cannot be undone."))
+      call({ action: "bank_delete_many", course: c.code, ids: ids }).then(function () { say("Deleted " + ids.length); return loadBank(); }).catch(fail);
+  };
   function openQuestion(q) {
     qEditing = q; Q("editor").hidden = false; Q("editorTitle").textContent = q ? "Edit question" : "New question";
     Q("topic").value = q ? q.topic : ""; Q("question").value = q ? q.question : "";
