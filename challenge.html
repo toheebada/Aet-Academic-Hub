@@ -105,6 +105,7 @@ footer{text-align:center;padding:22px 16px 30px;font-size:12px;color:var(--muted
       <div><label for="department">Department</label><input id="department" type="text" required maxlength="80"></div>
       <div><label for="faculty">School / Faculty</label><input id="faculty" type="text" required maxlength="80"></div>
       <div class="wide"><label for="password">Create a password</label><input id="password" type="password" autocomplete="new-password" required minlength="6" maxlength="64"></div>
+      <div class="wide"><label for="password2">Type the password again</label><input id="password2" type="password" autocomplete="new-password" required maxlength="64"></div>
     </div>
     <p class="muted">At least 6 characters. Not your name or phone number.</p>
     <label class="checkline"><input type="checkbox" id="show"> Show password</label>
@@ -247,7 +248,10 @@ footer{text-align:center;padding:22px 16px 30px;font-size:12px;color:var(--muted
   Array.prototype.forEach.call(document.querySelectorAll(".back"), function (b) {
     b.onclick = function () { reference = null; history.replaceState(null, "", location.pathname); show("home"); };
   });
-  $("show").onchange = function () { $("password").type = this.checked ? "text" : "password"; };
+  $("show").onchange = function () { $("password").type = $("password2").type = this.checked ? "text" : "password"; };
+  $("password").oninput = $("password2").oninput = function () {
+    $("password2").setCustomValidity($("password2").value === $("password").value ? "" : "The two passwords do not match");
+  };
 
   $("form").onsubmit = function (e) {
     e.preventDefault();
