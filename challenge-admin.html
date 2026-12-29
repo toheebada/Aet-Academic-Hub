@@ -3,489 +3,447 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Challenge admin</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<meta name="theme-color" content="#0a0e5c">
+<title>AET E-Test Challenge · FUTMINNA 100 Level</title>
+<meta name="description" content="Register for the AET E-Test Challenge. Five first-year courses, one ₦500 registration, cash prizes and certificates for FUTMINNA 100-level students.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="challenge-ui.css">
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f7f8fc;color:#11152b;line-height:1.5}
-  header{background:#080b63;color:#fff;padding:16px;text-align:center;font-weight:700}
-  main{max-width:560px;margin:0 auto;padding:14px}
-  .card{background:#fff;border:1px solid #e7e9f1;border-radius:16px;padding:16px;margin-bottom:12px}
-  h2{font-size:17px;margin:0 0 8px} .muted{color:#6d7185;font-size:13px} .big{font-size:22px;font-weight:700;color:#080b63}
-  label{display:block;font-size:12px;font-weight:700;margin:8px 0 3px}
-  input{width:100%;padding:11px;border:1px solid #c9cde0;border-radius:9px;font-size:16px;font-family:inherit}
-  button{padding:10px 14px;margin:8px 6px 0 0;border-radius:10px;border:1px solid #080b63;background:#080b63;color:#fff;font-weight:700;font-family:inherit;cursor:pointer}
-  button.alt{background:#fff;color:#080b63}
-  .person{border-top:1px solid #e7e9f1;padding:10px 0;overflow-wrap:anywhere}
-  .person button{padding:6px 10px;font-size:12px}
-  .msg{position:sticky;bottom:8px;background:#fff7cc;border-radius:10px;padding:10px 12px}
-  select,textarea{width:100%;padding:11px;border:1px solid #c9cde0;border-radius:9px;font-size:16px;font-family:inherit;background:#fff}
-  textarea{min-height:70px} #q_paste{min-height:220px;font-size:13px;font-family:monospace}
-  .count{font-size:22px;font-weight:700;color:#080b63;margin-top:10px}
-  .q{border-top:1px solid #e7e9f1;padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
-  .q button{padding:6px 10px;font-size:12px}
-  .tag{display:inline-block;background:#fff7cc;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
-  .right{font-weight:700;color:#0a6b3d} .bad{background:#fdecec;border-radius:10px;padding:10px 12px;font-size:14px;white-space:pre-wrap}
-  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:10px}
-  .tabs button{margin:0;padding:10px 0;font-size:13px}
-  [hidden]{display:none!important}
+.founder{padding:20px 0}
+.fnote{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;margin:0 auto;max-width:640px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:14px}
+.fnote>div{display:contents}
+.fphoto{width:56px;height:68px;border-radius:10px;object-fit:cover;grid-column:1;grid-row:1}
+.fnote figcaption{grid-column:2;grid-row:1;line-height:1.35}
+.fnote figcaption b{display:block;font-size:14px;color:var(--navy)}.fnote figcaption span{font-size:12px;color:var(--muted)}
+.fnote blockquote{grid-column:1/-1;margin:0;font-size:14px;line-height:1.5}
+@media(min-width:640px){.fphoto{grid-row:1/3;width:96px;height:118px;align-self:start}.fnote figcaption{grid-row:2}.fnote blockquote{grid-column:2;grid-row:1}}
 </style>
 </head>
 <body>
-<header>E-Test Challenge: Admin</header>
+<header class="top">
+  <div class="wrap">
+    <a href="/" class="brand"><img src="assets/AET%20LOGO.jpg" alt=""><span><b>AET E-Test Challenge</b><small>Academic Excellence Team · FUTMINNA</small></span></a>
+    <nav aria-label="Main">
+      <a class="link" href="#courses-list">Courses</a>
+      <a class="link" href="#prizes">Prizes</a>
+      <a class="link" href="#rules">Rules</a>
+      <a class="btn ghost small" data-page="challenge-test" href="challenge-test.html">Log in</a>
+      <button class="btn gold small" id="topRegister" type="button" hidden>Register</button>
+    </nav>
+  </div>
+</header>
+
 <main>
-<form class="card" id="login">
-  <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
-  <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
-  <button>Log in</button>
-</form>
+<div id="home">
+  <section class="hero">
+    <div class="wrap">
+      <div class="intro-hero">
+        <span class="pill"><i></i> Season One · For FUTMINNA 100-level students</span>
+        <h1>Your first year.<br><span>Your chance to shine.</span></h1>
+        <p class="lead">Test your knowledge, compete fairly across your first-year courses, and earn recognition for your effort.</p>
+        <div class="hero-btns">
+          <button class="btn gold" id="goRegister" type="button" hidden>Register · ₦500 once →</button>
+          <a class="btn ghost" data-page="challenge-test" href="challenge-test.html">Already registered? Log in</a>
+          <button class="btn ghost" id="goRecover" type="button">Already paid? Check your number</button>
+        </div>
+        <p class="note">Course-specific test windows · One attempt per course · No negative marking</p>
+      </div>
 
-<div id="app" hidden>
-  <div class="tabs"><button type="button" id="tabStudents">Students</button><button type="button" class="alt" id="tabQuestions">Questions</button><button type="button" class="alt" id="tabRounds">Rounds</button><button type="button" class="alt" id="tabResults">Results</button><button type="button" class="alt" id="tabRefs">Referrals</button></div>
-  <div id="studentsTab">
-  <div class="card">
-    <div class="big" id="totals"></div>
-    <div class="muted" id="status"></div>
-    <label for="deadline">Registration deadline</label><input id="deadline" type="datetime-local">
-    <button id="openReg">Save and open</button><button class="alt" id="closeReg">Close registration</button>
-  </div>
-
-  <form class="card" id="editor" hidden>
-    <h2 id="editorTitle"></h2>
-    <label for="full_name">Full name</label><input id="full_name">
-    <label for="matric_no">Matric number</label><input id="matric_no">
-    <label for="phone">Phone</label><input id="phone" type="tel">
-    <label for="pemail">Email</label><input id="pemail" type="email">
-    <label for="department">Department</label><input id="department">
-    <label for="faculty">School / Faculty</label><input id="faculty">
-    <label>Courses</label><div id="courseBoxes"><label style="display:inline-block;margin-right:12px;font-size:14px"><input type="checkbox" name="course" value="MTH101" style="width:auto"> MTH101</label><label style="display:inline-block;margin-right:12px;font-size:14px"><input type="checkbox" name="course" value="PHY101" style="width:auto"> PHY101</label><label style="display:inline-block;margin-right:12px;font-size:14px"><input type="checkbox" name="course" value="CHM101" style="width:auto"> CHM101</label><label style="display:inline-block;margin-right:12px;font-size:14px"><input type="checkbox" name="course" value="BIO101" style="width:auto"> BIO101</label><label style="display:inline-block;margin-right:12px;font-size:14px"><input type="checkbox" name="course" value="GST111" style="width:auto"> GST111</label></div>
-    <div id="newPass"><label for="password">Password for the student</label><input id="password"></div>
-    <button>Save</button><button type="button" class="alt" id="cancel">Cancel</button>
-  </form>
-
-  <div class="card">
-    <button id="add">Add late student</button><button class="alt" id="csv">Download list</button><button class="alt" id="refresh">Refresh</button>
-    <label for="search">Search name, number, matric or phone</label><input id="search">
-    <label style="font-size:14px"><input type="checkbox" id="unpaidOnly" style="width:auto"> Show unpaid tries only</label>
-    <div id="people"></div>
-  </div>
-  <div class="card"><h2>Admin record (last 30)</h2><div id="log" class="muted"></div></div>
-  </div>
-  <div id="refsTab" hidden>
-    <div class="card"><h2>Who brought them</h2><div class="muted" id="f_note"></div>
-      <div id="f_list"></div>
-      <button type="button" id="f_csv">Download</button><button type="button" class="alt" id="f_refresh">Refresh</button></div>
-  </div>
-  <div id="roundsTab" hidden></div>
-  <div id="resultsTab" hidden>
-    <div class="card">
-      <label for="r_course">Show</label><select id="r_course"><option>MTH101</option><option>PHY101</option><option>CHM101</option><option>BIO101</option><option>GST111</option><option value="overall">Overall (all five)</option></select>
-      <div class="muted" id="r_state"></div>
-      <button type="button" id="r_release" hidden></button><button type="button" class="alt" id="r_csv">Download</button><button type="button" class="alt" id="r_refresh">Refresh</button>
+      <aside class="slip" aria-labelledby="state">
+        <div class="slip-top">
+          <div class="slip-label"><span>Registration</span><span class="live" id="liveTag" hidden>Open</span></div>
+          <h2 id="state">Checking registration...</h2>
+          <div class="units" id="count" hidden role="timer" aria-live="off"></div>
+          <p id="until" hidden></p>
+        </div>
+        <div class="tear" aria-hidden="true"></div>
+        <div class="slip-bottom">
+          <div class="fee"><span>One-time fee, any 3 to 5 courses</span><b>₦500</b></div>
+          <div class="prize-row"><div>Overall prizes<small>Take all five courses</small></div><b>₦10k · ₦7k · ₦5k</b></div>
+          <div class="prize-row"><div>Course prizes<small>One for each course</small></div><b>₦2,000 each</b></div>
+        </div>
+      </aside>
     </div>
-    <div class="card" id="r_list"></div>
-  </div>
-  <div id="questionsTab" hidden>
-  <div class="card">
-    <label for="q_course">Course</label><select id="q_course"></select>
-    <div class="count" id="q_count"></div><div class="muted" id="q_state"></div>
-    <div id="q_tools"><button id="q_add">Add question</button><button class="alt" id="q_bulk">Bulk import</button></div>
-    <button class="alt" id="q_preview">Preview as student</button>
-  </div>
+  </section>
 
-  <form class="card" id="q_editor" hidden>
-    <h2 id="q_editorTitle"></h2>
-    <label for="q_topic">Topic (optional)</label><input id="q_topic" maxlength="60">
-    <label for="q_question">Question. Put maths between $ signs.</label><textarea id="q_question"></textarea>
-    <label for="q_o0">A</label><input id="q_o0"><label for="q_o1">B</label><input id="q_o1">
-    <label for="q_o2">C</label><input id="q_o2"><label for="q_o3">D</label><input id="q_o3">
-    <label for="q_answer">Correct answer</label><select id="q_answer"><option value="">Choose</option><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
-    <label for="q_explanation">Explanation</label><textarea id="q_explanation"></textarea>
-    <button>Save</button><button type="button" class="alt" id="q_cancel">Cancel</button>
-  </form>
+  <section class="section" id="courses-list">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The five courses</span>
+        <h2>Pick at least three courses.</h2>
+        <p>The ₦500 fee is the same for three, four or five courses. Each course has its own test day, and the test can be taken any time from 2 pm to 10 pm that day.</p>
+      </div>
+      <div class="timetable" role="table" aria-label="Course tests">
+        <div class="tt-head" role="row"><span role="columnheader">Course</span><span role="columnheader">Subject</span><span class="c" role="columnheader">Questions</span><span class="c" role="columnheader">Marks each</span><span class="c" role="columnheader">Time</span></div>
+        <div class="tt-row" role="row"><span class="tt-code" role="cell">MTH101</span><span class="tt-name" role="cell"><strong>Mathematics</strong><small>20 questions · 2 marks each</small></span><span class="tt-cell" role="cell">20</span><span class="tt-cell" role="cell">2</span><span class="tt-time" role="cell">30 min</span></div>
+        <div class="tt-row" role="row"><span class="tt-code" role="cell">PHY101</span><span class="tt-name" role="cell"><strong>Physics</strong><small>30 questions · 1.5 marks each</small></span><span class="tt-cell" role="cell">30</span><span class="tt-cell" role="cell">1.5</span><span class="tt-time" role="cell">40 min</span></div>
+        <div class="tt-row" role="row"><span class="tt-code" role="cell">CHM101</span><span class="tt-name" role="cell"><strong>Chemistry</strong><small>30 questions · 1 mark each</small></span><span class="tt-cell" role="cell">30</span><span class="tt-cell" role="cell">1</span><span class="tt-time" role="cell">35 min</span></div>
+        <div class="tt-row" role="row"><span class="tt-code" role="cell">BIO101</span><span class="tt-name" role="cell"><strong>Biology</strong><small>30 questions · 1 mark each</small></span><span class="tt-cell" role="cell">30</span><span class="tt-cell" role="cell">1</span><span class="tt-time" role="cell">30 min</span></div>
+        <div class="tt-row" role="row"><span class="tt-code" role="cell">GST111</span><span class="tt-name" role="cell"><strong>General Studies</strong><small>40 questions · 1 mark each</small></span><span class="tt-cell" role="cell">40</span><span class="tt-cell" role="cell">1</span><span class="tt-time" role="cell">40 min</span></div>
+        <div class="tt-foot">Wrong answers <b>don&apos;t lose marks</b>. You get <b>one attempt</b> per course.</div>
+      </div>
+    </div>
+  </section>
 
-  <div class="card" id="q_importer" hidden>
-    <label for="q_paste">Paste your file. New questions are added; nothing already saved is replaced.</label>
-    <textarea id="q_paste" placeholder="Q: What is 2 + 3?&#10;A) 4&#10;B) 5&#10;C) 6&#10;D) 7&#10;Answer: B&#10;Why: 2 + 3 gives 5.&#10;Topic: Numbers"></textarea>
-    <button id="q_check">Check</button><button id="q_save" hidden>Add to course</button><button class="alt" id="q_closeImport">Close</button>
-    <div id="q_report"></div>
-  </div>
+  <section class="section alt">
+    <div class="wrap">
+      <div class="section-head"><span class="kicker">How it works</span><h2>Three simple steps.</h2></div>
+      <ol class="steps">
+        <li><div><strong>Register and pay once</strong><p>Enter your details, choose your courses and pay ₦500 with Paystack. You get an AET number. Save it.</p></div></li>
+        <li><div><strong>Take each test on its day</strong><p>Log in with your AET number between 2 pm and 10 pm. Start early so you get your full time.</p></div></li>
+        <li><div><strong>See your results</strong><p>When AET releases results, see your score, the correct answers, the leaderboard and your certificate.</p></div></li>
+      </ol>
+    </div>
+  </section>
 
-  <div class="card">
-    <label for="q_filter">Search question or topic</label><input id="q_filter">
-    <div id="q_pick" hidden><button type="button" class="alt" id="q_all">Select all shown</button><button type="button" id="q_del">Delete selected</button></div>
-    <div id="q_list"></div>
-  </div>
-  </div>
+  <section class="section" id="prizes">
+    <div class="wrap">
+      <div class="section-head"><span class="kicker">Prizes</span><h2>Cash prizes and certificates.</h2><p>To win an overall prize, take all five courses.</p></div>
+      <div class="podium">
+        <div class="place first"><span>1st overall</span><strong>Champion</strong><b>₦10,000</b></div>
+        <div class="place"><span>2nd overall</span><strong>Runner-up</strong><b>₦7,000</b></div>
+        <div class="place"><span>3rd overall</span><strong>Third place</strong><b>₦5,000</b></div>
+      </div>
+      <ul class="prize-notes">
+        <li>For each course, <b>₦2,000</b> goes to the best student who is not in the overall top three. One course prize per student.</li>
+        <li>Finish a course and you get a participation certificate. Winners also get a winner certificate.</li>
+        <li>Winners show their student ID before they are paid.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section alt" id="rules">
+    <div class="wrap">
+      <div class="section-head"><span class="kicker">Before you register</span><h2>Rules, clearly.</h2></div>
+      <div class="faq">
+        <details open><summary>During the test</summary><ul>
+          <li>One attempt per course. Wrong answers don&apos;t lose marks.</li>
+          <li><b>The clock keeps running</b> even if your network or phone goes off.</li>
+          <li>There&apos;s no retake if your own network or phone fails.</li>
+          <li>Your answers save as you go. When time ends, your test submits itself.</li>
+        </ul></details>
+        <details><summary>Ranking and ties</summary><ul>
+          <li>If two students have the same score, the faster one ranks higher.</li>
+          <li>Same score and same time: the prize money is shared.</li>
+        </ul></details>
+        <details><summary>Payment and refunds</summary><ul>
+          <li>Full refund if AET cancels or cannot hold the challenge. A failed round is rescheduled first.</li>
+          <li>No refund if you miss a test or change your mind.</li>
+          <li>Money left your account but no AET number? <b>Check your payment before paying again.</b></li>
+        </ul></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt founder"><div class="wrap">
+    <figure class="fnote">
+      <img class="fphoto" alt="Bada Toheeb Opeyemi" width="80" height="98" src="data:image/jpeg;base64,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">
+      <div>
+        <blockquote>I started Academic Excellence Team because I believe no 100-level student should have to figure everything out alone. This challenge is another opportunity to prepare, practise and build confidence before the real e-test. Don&rsquo;t miss out.</blockquote>
+        <figcaption><b>Bada Toheeb Opeyemi</b><span>Founder, Academic Excellence Team (AET)</span></figcaption>
+      </div>
+    </figure>
+  </div></section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="closing">
+        <div><h2>Ready to take part?</h2><p>Registration takes about two minutes. Keep your matric number nearby.</p></div>
+        <a class="btn gold" data-page="challenge-test" href="challenge-test.html" id="closingCta">Go to student login</a>
+      </div>
+    </div>
+  </section>
 </div>
-<div class="msg" id="msg" hidden></div>
+
+<section id="register" class="flow" hidden>
+  <form class="card" id="form" novalidate>
+    <ol class="stepper" aria-label="Step 1 of 3"><li class="now">Your details</li><li>Courses</li><li>Pay</li></ol>
+    <h1>Your details</h1>
+    <p class="intro">For FUTMINNA 100-level students only. Use your real details. Winners must show their student ID.</p>
+    <div class="fields">
+      <div class="field"><label for="full_name">Full name</label><input id="full_name" type="text" autocomplete="name" required minlength="3" maxlength="80" placeholder="As on your school ID"></div>
+      <div class="pair">
+        <div class="field"><label for="matric_no">Matric number</label><input id="matric_no" type="text" autocapitalize="characters" required minlength="5" maxlength="30"></div>
+        <div class="field"><label for="phone">WhatsApp number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="08012345678"></div>
+      </div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required maxlength="120"></div>
+      <div class="pair">
+        <div class="field"><label for="department">Department</label><input id="department" type="text" required maxlength="80"></div>
+        <div class="field"><label for="faculty">School / Faculty</label><input id="faculty" type="text" required maxlength="80"></div>
+      </div>
+      <div class="field"><label for="password">Create a password</label><input id="password" type="password" autocomplete="new-password" required minlength="6" maxlength="64" aria-describedby="passHint"><span class="hint" id="passHint">At least 6 characters. Don&apos;t use your name or phone number. You need this password to log in.</span></div>
+      <div class="field"><label for="password2">Type the password again</label><input id="password2" type="password" autocomplete="new-password" required maxlength="64"></div>
+      <label class="check"><input type="checkbox" id="show"> Show password</label>
+      <div class="field"><label for="ref_source">Who told you about this? (optional)</label>
+        <select id="ref_source" style="width:100%;min-height:50px;padding:12px 14px;border:1.5px solid #cdd2e1;border-radius:12px;background:var(--paper);color:inherit;font-family:inherit;font-size:16px">
+          <option value="">Choose one</option>
+          <option value="aet_group">AET WhatsApp group</option>
+          <option value="channel">A WhatsApp media channel</option>
+          <option value="faculty_group">A faculty or department group</option>
+          <option value="friend">A friend</option>
+        </select></div>
+      <div class="field" id="ref_channelBox" hidden><label for="ref_channel">Name of the channel</label><input id="ref_channel" type="text" maxlength="60"></div>
+    </div>
+    <div class="msg" id="formMsg" hidden role="alert"></div>
+    <div class="actions"><button type="button" class="btn line back">Back</button><button class="btn navy">Continue</button></div>
+  </form>
+</section>
+
+<section id="courses" class="flow" hidden>
+  <form class="card" id="courseForm">
+    <ol class="stepper" aria-label="Step 2 of 3"><li class="done">Your details</li><li class="now">Courses</li><li>Pay</li></ol>
+    <h1>Choose your courses</h1>
+    <p class="intro">Pick at least three. The fee is ₦500 for three, four or all five. Take all five to compete for the overall prize.</p>
+    <div class="picks">
+      <label class="pick"><input type="checkbox" name="course" value="MTH101" checked><span><strong>MTH101 · Mathematics</strong><small>20 questions · 30 minutes</small></span></label>
+      <label class="pick"><input type="checkbox" name="course" value="PHY101" checked><span><strong>PHY101 · Physics</strong><small>30 questions · 40 minutes</small></span></label>
+      <label class="pick"><input type="checkbox" name="course" value="CHM101" checked><span><strong>CHM101 · Chemistry</strong><small>30 questions · 35 minutes</small></span></label>
+      <label class="pick"><input type="checkbox" name="course" value="BIO101" checked><span><strong>BIO101 · Biology</strong><small>30 questions · 30 minutes</small></span></label>
+      <label class="pick"><input type="checkbox" name="course" value="GST111" checked><span><strong>GST111 · General Studies</strong><small>40 questions · 40 minutes</small></span></label>
+    </div>
+    <p class="pick-count" id="pickCount" aria-live="polite"></p>
+    <div class="msg" id="courseMsg" hidden role="alert"></div>
+    <div class="actions"><button type="button" class="btn line" id="toDetails">Back</button><button class="btn navy">Continue</button></div>
+  </form>
+</section>
+
+<section id="confirm" class="flow" hidden>
+  <div class="card">
+    <ol class="stepper" aria-label="Step 3 of 3"><li class="done">Your details</li><li class="done">Courses</li><li class="now">Pay</li></ol>
+    <h1>Check and pay</h1>
+    <p class="intro">Check your details carefully. You can&apos;t change them after you pay.</p>
+    <div class="summary" id="summary"></div>
+    <div class="total"><span>One-time registration</span><b>₦500</b></div>
+    <label class="check"><input type="checkbox" id="agree"> I am a FUTMINNA 100-level student, my details are correct, and I accept the test and refund rules.</label>
+    <div class="actions"><button class="btn line" id="edit" type="button">Edit</button><button class="btn gold" id="pay" type="button">Pay ₦500</button></div>
+    <div class="msg" id="payMsg" hidden role="alert"></div>
+    <p class="secure">You&apos;ll pay on Paystack&apos;s secure page, then come back here.</p>
+  </div>
+</section>
+
+<section id="recover" class="flow slim" hidden>
+  <form class="card" id="recoverForm">
+    <h1>Check my payment</h1>
+    <p class="intro">Paid but didn&apos;t get your AET number? Enter the WhatsApp number and password you registered with. Please don&apos;t pay twice.</p>
+    <div class="fields">
+      <div class="field"><label for="rphone">WhatsApp number</label><input id="rphone" type="tel" inputmode="tel" autocomplete="tel" required></div>
+      <div class="field"><label for="rpass">Password</label><input id="rpass" type="password" autocomplete="current-password" required></div>
+    </div>
+    <div class="actions"><button type="button" class="btn line back">Back</button><button class="btn navy" id="rbtn">Check</button></div>
+    <div class="msg" id="recMsg" hidden role="status"></div>
+  </form>
+</section>
+
+<section id="result" class="flow slim" hidden>
+  <div class="card center" aria-live="polite">
+    <div class="badge-ok" id="okMark" aria-hidden="true" hidden>&#10003;</div>
+    <h1 id="rTitle">Confirming your payment...</h1>
+    <p class="intro" id="rText">Please don&apos;t close this page.</p>
+    <p class="regno" id="regNo" hidden></p>
+    <div class="stack">
+      <button class="btn navy block" id="copy" type="button" hidden>Copy my AET number</button>
+      <a class="btn gold block" id="toLogin" data-page="challenge-test" href="challenge-test.html" hidden>Go to student login</a>
+      <button class="btn navy block" id="retry" type="button" hidden>Check again</button>
+      <button class="btn line block back" id="done" type="button" hidden>Back to home</button>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer>Need help? <a href="https://wa.me/2348050804036">WhatsApp AET</a> · <a href="/">AET Academic Hub</a></footer>
+
 <script>
 (function () {
-  var API = "https://mhypbnstjyzfcnohdkse.supabase.co/functions/v1/comp-admin";
+  var API = "https://mhypbnstjyzfcnohdkse.supabase.co/functions/v1/comp-api-ts";
   var $ = function (id) { return document.getElementById(id); };
-  var token = sessionStorage.getItem("comp-admin") || "", people = [], editing = null, timer;
-  var FIELDS = ["full_name", "matric_no", "phone", "email", "department", "faculty"];
-  var box = function (f) { return $(f === "email" ? "pemail" : f); };
+  var fields = ["full_name", "matric_no", "phone", "email", "department", "faculty", "password"];
+  var NEW = /-new/.test(location.pathname) ? "-new" : "";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-page]"), function (a) { a.href = a.getAttribute("data-page") + NEW + ".html"; });
+  var reference = new URLSearchParams(location.search).get("reference");
 
-  function say(t) { $("msg").textContent = t; $("msg").hidden = !t; clearTimeout(timer); timer = setTimeout(function () { $("msg").hidden = true; }, 6000); }
-  function view(inside) { $("login").hidden = inside; $("app").hidden = !inside; }
+  function show(name) {
+    ["home", "register", "courses", "confirm", "recover", "result"].forEach(function (s) { $(s).hidden = s !== name; });
+    window.scrollTo(0, 0);
+  }
+  function say(id, text) { $(id).textContent = text || ""; $(id).hidden = !text; }
   function call(body) {
-    var h = { "Content-Type": "application/json" };
-    if (token) h.Authorization = "Bearer " + token;
-    return fetch(API, { method: "POST", headers: h, body: JSON.stringify(body) }).then(function (r) {
-      return r.json().then(function (d) {
-        if (r.status === 401) { token = ""; sessionStorage.removeItem("comp-admin"); view(false); }
-        if (!r.ok) throw new Error(d.error || "Something went wrong");
-        return d;
-      });
-    });
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "Something went wrong"); return d; }); })
+      .catch(function (e) { throw e instanceof TypeError ? new Error("No network. Check your data and try again.") : e; });
   }
-  function fail(e) { say(e instanceof TypeError ? "No reply from the server" : e.message); }
 
-  function load() {
-    return call({ action: "overview" }).then(function (d) {
-      view(true); people = d.people;
-      var paid = people.filter(function (p) { return p.status === "paid"; }).length;
-      var waiting = people.filter(function (p) { return p.status === "pending"; }).length;
-      $("totals").textContent = paid + " paid · " + waiting + " unpaid tries";
-      var live = d.open && d.deadline && new Date(d.deadline) > new Date();
-      $("status").textContent = "Registration is " + (live ? "OPEN until " + new Date(d.deadline).toLocaleString() : "CLOSED");
-      if (d.deadline) {
-        var t = new Date(d.deadline); t.setMinutes(t.getMinutes() - t.getTimezoneOffset());
-        $("deadline").value = t.toISOString().slice(0, 16);
+  function pair(name, value) {
+    var d = document.createElement("div"), s = document.createElement("small"), b = document.createElement("b");
+    s.textContent = name; b.textContent = value; d.append(s, b); return d;
+  }
+  function chosen() {
+    return Array.prototype.map.call(document.querySelectorAll("input[name=course]:checked"), function (c) { return c.value; });
+  }
+
+  function units(values) {
+    $("count").textContent = "";
+    ["days", "hours", "mins", "secs"].forEach(function (name, i) {
+      var box = document.createElement("div"), n = document.createElement("b");
+      n.textContent = values[i]; box.append(n, name); $("count").append(box);
+    });
+    $("count").hidden = false;
+  }
+  function closed() {
+    $("state").textContent = "Registration is closed";
+    units(["00", "00", "00", "00"]);
+    $("until").hidden = true; $("goRegister").hidden = true; $("topRegister").hidden = true; $("liveTag").hidden = true;
+  }
+  function loadStatus() {
+    call({ action: "status" }).then(function (s) {
+      var end = s.deadline ? Date.parse(s.deadline) : 0;
+      var skew = s.now ? Date.parse(s.now) - Date.now() : 0;
+      if (!s.open) {
+        if (end && end <= Date.now() + skew) return closed();
+        $("state").textContent = "Registration is not open yet."; return;
       }
-      $("log").textContent = "";
-      (d.log || []).forEach(function (l) {
-        var who = people.filter(function (p) { return p.id === l.participant_id; })[0];
-        var row = document.createElement("div");
-        row.textContent = new Date(l.at).toLocaleString() + ": " + l.admin_email + " " + l.action + (who ? " (" + (who.reg_no || who.full_name) + ")" : "");
-        $("log").append(row);
-      });
-      draw();
-    }).catch(fail);
+      $("state").textContent = "Closes in";
+      $("goRegister").hidden = false; $("topRegister").hidden = false; $("until").hidden = false; $("liveTag").hidden = false;
+      $("closingCta").textContent = "Register now · ₦500"; $("closingCta").removeAttribute("href");
+      $("closingCta").setAttribute("role", "button"); $("closingCta").tabIndex = 0;
+      $("closingCta").onclick = function (e) { e.preventDefault(); show("register"); };
+      $("until").textContent = "Deadline: " + new Date(s.deadline).toLocaleString("en-NG", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Lagos" }) + " (Nigeria time)";
+      (function tick() {
+        var left = Math.floor((end - Date.now() - skew) / 1000);
+        if (left <= 0) return closed();
+        units([Math.floor(left / 86400), Math.floor(left % 86400 / 3600), Math.floor(left % 3600 / 60), left % 60]
+          .map(function (v) { return (v < 10 ? "0" : "") + v; }));
+        setTimeout(tick, 1000);
+      })();
+    }).catch(function (e) { $("state").textContent = e.message; });
   }
 
-  function button(label, fn) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "alt"; b.textContent = label; b.onclick = fn; return b;
+  function outcome(r) {
+    show("result");
+    var ok = r.result === "ok";
+    $("rTitle").textContent = ok ? "You're in!" : r.result === "duplicate" ? "You paid twice" :
+      r.result === "not_paid" ? "Payment not confirmed yet" : "We need to check this";
+    $("rText").textContent = ok ? "This is your AET number. Take a screenshot now. You log in with this number and your password." :
+      r.result === "duplicate" ? "You already have an account. Message AET on WhatsApp for your refund." :
+      r.result === "not_paid" ? "If money left your account, wait a few minutes and check again. Please don't pay twice." :
+      "Message AET on WhatsApp with your phone number.";
+    $("regNo").textContent = r.reg_no || ""; $("regNo").hidden = !ok; $("copy").hidden = !ok; $("toLogin").hidden = !ok; $("okMark").hidden = !ok;
+    $("retry").hidden = r.result !== "not_paid"; $("done").hidden = false;
   }
-  function draw() {
-    var q = $("search").value.trim().toLowerCase(); $("people").textContent = "";
-    people.filter(function (p) {
-      if ($("unpaidOnly").checked && p.status !== "pending") return false;
-      return !q || [p.reg_no, p.full_name, p.matric_no, p.phone].join(" ").toLowerCase().indexOf(q) > -1;
-    }).forEach(function (p) {
-      var d = document.createElement("div"); d.className = "person";
-      var a = document.createElement("strong"), m = document.createElement("div");
-      a.textContent = (p.reg_no || "No number") + " · " + p.full_name;
-      m.className = "muted";
-      m.textContent = [p.status === "pending" ? "UNPAID" : p.status.toUpperCase(), p.matric_no, p.phone, p.department, (p.courses || []).join(" "), p.added_by_admin ? "added by admin" : ""].filter(Boolean).join(" · ");
-      d.append(a, m);
-      d.append(button("Fix details", function () { open(p); }));
-      d.append(button("Reset password", function () {
-        var pw = prompt("New password for " + p.full_name + " (at least 6 characters)");
-        if (pw) call({ action: "password", id: p.id, password: pw }).then(function () { say("Password changed"); }).catch(fail);
-      }));
-      if (p.status !== "pending") d.append(button(p.status === "disabled" ? "Enable" : "Disable", function () {
-        var off = p.status !== "disabled";
-        if (confirm((off ? "Disable " : "Enable ") + p.full_name + "?")) call({ action: "access", id: p.id, disabled: off }).then(load).catch(fail);
-      }));
-      if (p.status === "pending") d.append(button("Delete try", function () {
-        if (confirm("Delete the unpaid try by " + p.full_name + "?")) call({ action: "unpaid_delete", id: p.id }).then(function () { say("Deleted"); return load(); }).catch(function (e) { load(); fail(e); });
-      }));
-      $("people").append(d);
+
+  function checkReference() {
+    show("result");
+    $("rTitle").textContent = "Confirming your payment..."; $("rText").textContent = "Please don't close this page.";
+    $("retry").hidden = true; $("done").hidden = true; $("okMark").hidden = true; $("toLogin").hidden = true;
+    call({ action: "check", reference: reference }).then(outcome).catch(function (e) {
+      $("rTitle").textContent = "Could not confirm yet"; $("rText").textContent = e.message;
+      $("retry").hidden = false; $("done").hidden = false;
     });
   }
 
-  function open(p) {
-    editing = p;
-    $("editor").hidden = false; $("newPass").hidden = !!p;
-    $("editorTitle").textContent = p ? "Fix details" : "Add late student (collect ₦500 first)";
-    FIELDS.forEach(function (f) { box(f).value = p ? p[f] : ""; });
-    $("password").value = "";
-    Array.prototype.forEach.call(document.querySelectorAll("input[name=course]"), function (c) { c.checked = !p || (p.courses || []).indexOf(c.value) > -1; });
-    $("editor").scrollIntoView();
+  function countPicks() {
+    var n = chosen().length;
+    $("pickCount").innerHTML = "";
+    var b = document.createElement("b"); b.textContent = n + " of 5";
+    $("pickCount").append(b, n < 3 ? " selected. Pick " + (3 - n) + " more." : n === 5 ? " selected. You qualify for the overall prize." : " selected.");
   }
+  Array.prototype.forEach.call(document.querySelectorAll("input[name=course]"), function (c) { c.onchange = countPicks; });
+  countPicks();
 
-  $("login").onsubmit = function (e) {
-    e.preventDefault(); token = "";
-    call({ action: "login", email: $("email").value, password: $("pass").value }).then(function (d) {
-      token = d.token; sessionStorage.setItem("comp-admin", token); $("pass").value = ""; return load();
-    }).catch(fail);
-  };
-  function saveDeadline(isOpen) {
-    var v = $("deadline").value;
-    call({ action: "deadline", open: isOpen, deadline: v ? new Date(v).toISOString() : "" })
-      .then(function () { say("Saved"); return load(); }).catch(fail);
-  }
-  $("openReg").onclick = function () { saveDeadline(true); };
-  $("closeReg").onclick = function () { if (confirm("Close registration now?")) saveDeadline(false); };
-  $("add").onclick = function () { open(null); };
-  $("cancel").onclick = function () { $("editor").hidden = true; };
-  $("refresh").onclick = load;
-  $("search").oninput = draw;
-  $("unpaidOnly").onchange = draw;
-  $("editor").onsubmit = function (e) {
+  $("goRegister").onclick = $("topRegister").onclick = function () { show("register"); };
+  $("goRecover").onclick = function () { say("recMsg", ""); show("recover"); };
+  $("edit").onclick = function () { show("register"); };
+  Array.prototype.forEach.call(document.querySelectorAll(".back"), function (b) {
+    b.onclick = function () { reference = null; history.replaceState(null, "", location.pathname); show("home"); };
+  });
+  $("show").onchange = function () { $("password").type = $("password2").type = this.checked ? "text" : "password"; };
+
+  // A partner's link (challenge?ref=name) fills the referral in for the student
+  var refLink = new URLSearchParams(location.search).get("ref") || "";
+  try {
+    if (refLink) localStorage.setItem("comp-ref", refLink);
+    else refLink = localStorage.getItem("comp-ref") || "";
+  } catch (e) {}
+  refLink = refLink.replace(/[-_+]+/g, " ").trim().slice(0, 60);
+  function refBox() { $("ref_channelBox").hidden = $("ref_source").value !== "channel"; }
+  if (refLink) { $("ref_source").value = "channel"; $("ref_channel").value = refLink; }
+  refBox();
+  $("ref_source").onchange = refBox;
+
+  $("form").onsubmit = function (e) {
     e.preventDefault();
-    var body = editing ? { action: "edit", id: editing.id } : { action: "add", password: $("password").value };
-    FIELDS.forEach(function (f) { body[f] = box(f).value; });
-    body.courses = Array.prototype.map.call(document.querySelectorAll("input[name=course]:checked"), function (c) { return c.value; });
-    call(body).then(function (r) {
-      $("editor").hidden = true; say(r.reg_no ? "Added: " + r.reg_no : "Saved"); return load();
-    }).catch(fail);
-  };
-  $("csv").onclick = function () {
-    var cols = ["reg_no", "full_name", "matric_no", "phone", "email", "department", "faculty", "courses", "status"];
-    var cell = function (v) { v = String(v || ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    var rows = [cols.join(",")].concat(people.map(function (p) { return cols.map(function (c) { return cell(p[c]); }).join(","); }));
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
-    a.download = "challenge-participants.csv"; a.click();
+    var bad = fields.map(function (f) { return $(f); }).filter(function (i) { return !i.checkValidity(); })[0];
+    if (bad) {
+      var label = document.querySelector("label[for=" + bad.id + "]").textContent;
+      say("formMsg", bad.validity.valueMissing ? label + " is required." : "Check your " + label.toLowerCase() + ".");
+      return bad.focus();
+    }
+    if ($("password2").value !== $("password").value) {
+      say("formMsg", "The two passwords do not match.");
+      return $("password2").focus();
+    }
+    say("formMsg", "");
+    var box = $("summary"); box.textContent = "";
+    var names = ["Full name", "Matric number", "WhatsApp number", "Email", "Department", "School / Faculty"];
+    names.forEach(function (n, i) {
+      box.append(pair(n, $(fields[i]).value.trim()));
+    });
+    say("courseMsg", ""); show("courses");
   };
 
-  // ---------- Questions tab ----------
-  var courses = [], items = [], qEditing = null, student = false;
-  var Q = function (id) { return $("q_" + id); };
-  function current() { return courses.filter(function (c) { return c.code === Q("course").value; })[0]; }
-  function el(tag, text, cls) { var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
-  function maths(node) {
-    if (window.renderMathInElement) renderMathInElement(node, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
-  }
-  function loadBank() {
-    var keep = Q("course").value;
-    return call({ action: "bank_courses" }).then(function (d) {
-      courses = d.courses; Q("course").textContent = "";
-      courses.forEach(function (c) { Q("course").add(new Option(c.code, c.code)); });
-      if (keep) Q("course").value = keep;
-      var c = current();
-      Q("count").textContent = c.saved + " saved";
-      Q("state").textContent = "Each student gets " + c.needed + " at random" + (c.saved < c.needed ? ". You still need " + (c.needed - c.saved) + "." : ".") + (c.locked ? " LOCKED, this course has opened." : "");
-      Q("tools").hidden = c.locked;
-      return call({ action: "bank_list", course: c.code }).then(function (l) { items = l.items; drawBank(); });
-    }).catch(fail);
-  }
-  function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function drawBank() {
-    var list = Q("list"), c = current(), f = Q("filter").value.trim().toLowerCase(); list.textContent = "";
-    var rows = student ? shuffled(items).slice(0, c.needed) : items.filter(function (q) { return !f || (q.question + " " + q.topic).toLowerCase().indexOf(f) > -1; });
-    if (!rows.length) list.append(el("p", "Nothing to show.", "muted"));
-    rows.forEach(function (q, i) {
-      var box = el("div", "", "q");
-      if (!student && !c.locked) {
-        var tick = el("input", ""), line = el("label", " Select");
-        tick.type = "checkbox"; tick.value = q.id; tick.className = "tick"; tick.style.width = "auto"; tick.onchange = countTicks;
-        line.prepend(tick); box.append(line);
-      }
-      if (!student && q.topic) box.append(el("span", q.topic, "tag"));
-      box.append(el("div", (i + 1) + ". " + q.question));
-      var opts = q.options.map(function (o, k) { return { text: o, right: k === q.answer }; });
-      (student ? shuffled(opts) : opts).forEach(function (o, k) { box.append(el("div", "ABCD"[k] + ") " + o.text, !student && o.right ? "right" : "")); });
-      if (!student) {
-        box.append(el("div", q.explanation ? "Why: " + q.explanation : "No explanation yet", "muted"));
-        if (!c.locked) {
-          box.append(button("Edit", function () { openQuestion(q); }));
-          box.append(button("Delete", function () {
-            if (confirm("Delete this question?")) call({ action: "bank_delete", course: c.code, id: q.id }).then(loadBank).catch(fail);
-          }));
-        }
-      }
-      list.append(box);
-    });
-    maths(list);
-    Q("pick").hidden = student || c.locked || !rows.length;
-    countTicks();
-  }
-  function ticks() { return Array.prototype.slice.call(document.querySelectorAll("#q_list .tick")); }
-  function chosenIds() { return ticks().filter(function (t) { return t.checked; }).map(function (t) { return t.value; }); }
-  function countTicks() {
-    var n = chosenIds().length;
-    Q("del").textContent = "Delete selected (" + n + ")"; Q("del").disabled = !n; Q("del").style.opacity = n ? 1 : 0.45;
-    Q("all").textContent = n && n === ticks().length ? "Clear selection" : "Select all shown";
-  }
-  Q("all").onclick = function () {
-    var on = chosenIds().length < ticks().length;
-    ticks().forEach(function (t) { t.checked = on; }); countTicks();
-  };
-  Q("del").onclick = function () {
-    var ids = chosenIds(), c = current();
-    if (confirm("Delete " + ids.length + " " + c.code + " question(s)? This cannot be undone."))
-      call({ action: "bank_delete_many", course: c.code, ids: ids }).then(function () { say("Deleted " + ids.length); return loadBank(); }).catch(fail);
-  };
-  function openQuestion(q) {
-    qEditing = q; Q("editor").hidden = false; Q("editorTitle").textContent = q ? "Edit question" : "New question";
-    Q("topic").value = q ? q.topic : ""; Q("question").value = q ? q.question : "";
-    for (var i = 0; i < 4; i++) Q("o" + i).value = q ? q.options[i] : "";
-    Q("answer").value = q ? String(q.answer) : ""; Q("explanation").value = q ? q.explanation : "";
-    Q("editor").scrollIntoView();
-  }
-  function localTime(iso) {
-    if (!iso) return "";
-    var t = new Date(iso); t.setMinutes(t.getMinutes() - t.getTimezoneOffset());
-    return t.toISOString().slice(0, 16);
-  }
-  function loadRounds() {
-    return call({ action: "rounds_list" }).then(function (d) {
-      var holder = $("roundsTab"); holder.textContent = "";
-      d.rounds.forEach(function (r) {
-        var card = el("div", "", "card");
-        card.append(el("h2", r.course_code), el("div", r.question_count + " questions · " + r.started + " started, " + r.submitted + " submitted", "muted"));
-        function field(label, type, value) {
-          var i = document.createElement("input"); i.type = type; i.value = value;
-          card.append(el("label", label), i); return i;
-        }
-        var opens = field("Opens", "datetime-local", localTime(r.opens_at));
-        var closes = field("Closes", "datetime-local", localTime(r.closes_at));
-        var mins = field("Minutes for each student", "number", r.duration_minutes);
-        function save(a, b) {
-          call({ action: "round_save", course: r.course_code, minutes: Number(mins.value),
-            opens: a ? new Date(a).toISOString() : "", closes: b ? new Date(b).toISOString() : "" })
-            .then(function () { say("Saved " + r.course_code); return loadRounds(); }).catch(fail);
-        }
-        var s = el("button", "Save"); s.type = "button"; s.onclick = function () { save(opens.value, closes.value); };
-        card.append(s, button("Remove dates", function () { if (confirm("Remove the dates for " + r.course_code + "?")) save("", ""); }));
-        if (r.started) card.append(button("Clear attempts", function () {
-          var typed = prompt("This deletes every " + r.course_code + " attempt and score. Type " + r.course_code + " to confirm.");
-          if (typed) call({ action: "round_reset", course: r.course_code, confirm: typed.trim().toUpperCase() }).then(loadRounds).catch(fail);
-        }));
-        holder.append(card);
-      });
-    }).catch(fail);
-  }
-  var resultRows = [], released = null;
-  function clock(s) { return Math.floor(s / 60) + "m " + (s % 60) + "s"; }
-  function loadResults() {
-    var course = $("r_course").value;
-    return call({ action: "results", course: course }).then(function (d) {
-      if (course !== $("r_course").value) return;
-      resultRows = d.rows; released = d.released;
-      $("r_release").hidden = course === "overall"; $("r_release").textContent = released ? "Hide from students" : "Release results";
-      $("r_state").textContent = d.rows.length + " finished" + (course === "overall" ? ". Students see this once all five are released." : released ? ". Students can see these." : ". Students cannot see these yet.");
-      var list = $("r_list"); list.textContent = "";
-      if (!d.rows.length) list.append(el("div", "Nothing yet.", "muted"));
-      d.rows.forEach(function (x) {
-        var row = el("div", "", "person");
-        row.append(el("strong", (x.position ? x.position + ". " : "REMOVED: ") + x.name + " · " + x.percent + "%"));
-        row.append(el("div", x.reg_no + " · " + clock(x.seconds) + (x.away ? " · left the screen " + x.away + " time(s)" : ""), "muted"));
-        if (x.attempt) row.append(button(x.excluded ? "Return to ranking" : "Remove from ranking", function () {
-          var reason = x.excluded ? "" : prompt("Why are you removing " + x.name + "? This is recorded.");
-          if (x.excluded || reason) call({ action: "exclude", attempt: x.attempt, excluded: !x.excluded, reason: reason }).then(loadResults).catch(fail);
-        }));
-        list.append(row);
-      });
-    }).catch(fail);
-  }
-  $("r_course").onchange = loadResults; $("r_refresh").onclick = loadResults;
-  $("r_release").onclick = function () {
-    var course = $("r_course").value;
-    if (confirm(released ? "Hide " + course + " results?" : "Release " + course + " scores and corrections to students?"))
-      call({ action: "release", course: course, released: !released }).then(function () { say("Done"); return loadResults(); }).catch(fail);
-  };
-  $("r_csv").onclick = function () {
-    var cols = ["position", "reg_no", "name", "percent", "seconds", "away", "excluded"];
-    var cell = function (v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    var rows = [cols.join(",")].concat(resultRows.map(function (p) { return cols.map(function (c) { return cell(p[c]); }).join(","); }));
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
-    a.download = "results-" + $("r_course").value + ".csv"; a.click();
-  };
-  function tab(name) {
-    [["results", "tabResults"], ["students", "tabStudents"], ["questions", "tabQuestions"], ["rounds", "tabRounds"], ["refs", "tabRefs"]].forEach(function (t) {
-      $(t[0] + "Tab").hidden = t[0] !== name;
-      $(t[1]).className = t[0] === name ? "" : "alt";
-    });
-    if (name === "questions") loadBank();
-    if (name === "rounds") loadRounds();
-    if (name === "results") loadResults();
-    if (name === "refs") loadRefs();
-  }
-  $("tabStudents").onclick = function () { tab("students"); };
-  $("tabQuestions").onclick = function () { tab("questions"); };
-  $("tabRounds").onclick = function () { tab("rounds"); };
-  $("tabResults").onclick = function () { tab("results"); };
-  $("tabRefs").onclick = function () { tab("refs"); };
-
-  // ---------- Referrals tab ----------
-  var refRows = [];
-  function loadRefs() {
-    return load().then(function () { return call({ action: "referrals" }); }).then(function (d) {
-      var by = {}; d.items.forEach(function (r) { by[r.participant_id] = r; });
-      // one line per phone number: the paid record if there is one, else the latest try
-      var one = {};
-      people.forEach(function (p) {
-        if (!one[p.phone] || (one[p.phone].status === "pending" && p.status !== "pending")) one[p.phone] = p;
-      });
-      var names = { aet_group: "AET WhatsApp group", channel: "Channel", faculty_group: "Faculty/department group", friend: "A friend" };
-      var groups = {};
-      refRows = Object.keys(one).map(function (k) {
-        var p = one[k], r = by[p.id], label = "No answer";
-        if (r) {
-          label = names[r.source];
-          if (r.source === "channel") label += ": " + (r.channel || "name not given");
-          if (r.source === "faculty_group") label += ": " + p.faculty.trim();
-        }
-        var key = label.toLowerCase();
-        var g = groups[key] || (groups[key] = { label: label, paid: 0, unpaid: 0 });
-        g[p.status === "pending" ? "unpaid" : "paid"]++;
-        return { source: label, via_link: r && r.via_link ? "yes" : "", reg_no: p.reg_no, full_name: p.full_name,
-          department: p.department, faculty: p.faculty, status: p.status === "pending" ? "unpaid" : "paid" };
-      });
-      var list = $("f_list"); list.textContent = "";
-      Object.keys(groups).map(function (k) { return groups[k]; })
-        .sort(function (a, b) { return b.paid - a.paid || b.unpaid - a.unpaid; })
-        .forEach(function (g) {
-          var row = el("div", "", "q");
-          row.append(el("strong", g.label), el("div", g.paid + " paid · " + g.unpaid + " unpaid", "muted"));
-          list.append(row);
-        });
-      $("f_note").textContent = refRows.length ? "Reward partners on paid only." : "No registrations yet.";
-    }).catch(fail);
-  }
-  $("f_refresh").onclick = loadRefs;
-  $("f_csv").onclick = function () {
-    var cols = ["source", "via_link", "status", "reg_no", "full_name", "department", "faculty"];
-    var cell = function (v) { v = String(v || ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    var rows = [cols.join(",")].concat(refRows.map(function (p) { return cols.map(function (c) { return cell(p[c]); }).join(","); }));
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
-    a.download = "challenge-referrals.csv"; a.click();
-  };
-  Q("add").onclick = function () { openQuestion(null); };
-  Q("cancel").onclick = function () { Q("editor").hidden = true; };
-  Q("bulk").onclick = function () { Q("importer").hidden = false; Q("importer").scrollIntoView(); };
-  Q("closeImport").onclick = function () { Q("importer").hidden = true; };
-  Q("filter").oninput = drawBank;
-  Q("preview").onclick = function () {
-    student = !student; this.textContent = student ? "Back to editing" : "Preview as student"; drawBank(); Q("list").scrollIntoView();
-  };
-  Q("course").onchange = function () { Q("editor").hidden = true; Q("importer").hidden = true; Q("paste").value = ""; Q("report").textContent = ""; Q("save").hidden = true; loadBank(); };
-  Q("editor").onsubmit = function (e) {
+  $("toDetails").onclick = function () { show("register"); };
+  $("courseForm").onsubmit = function (e) {
     e.preventDefault();
-    if (Q("answer").value === "") return say("Choose the correct answer");
-    call({ action: "bank_save", course: Q("course").value, id: qEditing ? qEditing.id : "", topic: Q("topic").value, question: Q("question").value,
-      options: [0, 1, 2, 3].map(function (i) { return Q("o" + i).value; }), answer: Number(Q("answer").value), explanation: Q("explanation").value })
-      .then(function () { Q("editor").hidden = true; say("Saved"); return loadBank(); }).catch(fail);
+    var list = chosen();
+    if (list.length < 3) return say("courseMsg", "Choose at least three courses. You have " + list.length + ".");
+    var old = $("courseList"); if (old) old.remove();
+    var row = pair("Courses", list.join(", ")); row.id = "courseList"; $("summary").append(row);
+    say("payMsg", ""); show("confirm");
   };
-  function send(save) {
-    Q("check").disabled = Q("save").disabled = true;
-    call({ action: "bank_import", course: Q("course").value, text: Q("paste").value, save: save }).then(function (d) {
-      var r = Q("report"); r.textContent = "";
-      var note = d.saved ? "Added " + d.items.length + " questions." : d.items.length + " new questions ready.";
-      if (d.skipped) note += " " + d.skipped + " already saved, skipped.";
-      r.append(el("p", note));
-      if (d.problems.length) r.append(el("div", "Fix these first:\n" + d.problems.join("\n"), "bad"));
-      Q("save").hidden = d.saved || !!d.problems.length || !d.items.length;
-      if (d.saved) { Q("paste").value = ""; return loadBank(); }
-    }).catch(fail).then(function () { Q("check").disabled = Q("save").disabled = false; });
-  }
-  Q("check").onclick = function () { send(false); };
-  Q("save").onclick = function () { send(true); };
-  Q("paste").oninput = function () { Q("save").hidden = true; };
 
-  if (token) load();
+  $("pay").onclick = function () {
+    if (!$("agree").checked) return say("payMsg", "Tick the box to confirm your details first.");
+    var body = { action: "register", courses: chosen() };
+    fields.forEach(function (f) { body[f] = $(f).value; });
+    body.ref_source = $("ref_source").value;
+    body.ref_channel = $("ref_channel").value.trim();
+    body.ref_link = !!refLink && body.ref_channel === refLink;
+    $("pay").disabled = true; say("payMsg", "Opening Paystack...");
+    call(body).then(function (d) { location.href = d.payment_url; })
+      .catch(function (e) { $("pay").disabled = false; say("payMsg", e.message); });
+  };
+
+  $("recoverForm").onsubmit = function (e) {
+    e.preventDefault();
+    $("rbtn").disabled = true; say("recMsg", "Checking...");
+    call({ action: "recover", phone: $("rphone").value, password: $("rpass").value })
+      .then(function (r) {
+        say("recMsg", "");
+        if (r.result === "not_paid") return say("recMsg", "No confirmed payment yet. If money left your account, try again in a few minutes.");
+        outcome(r);
+      })
+      .catch(function (e) { say("recMsg", e.message); })
+      .then(function () { $("rbtn").disabled = false; });
+  };
+
+  $("retry").onclick = checkReference;
+  $("copy").onclick = function () {
+    var b = this, text = $("regNo").textContent;
+    function copied() { b.textContent = "Copied"; }
+    function fallback() {
+      var range = document.createRange(); range.selectNodeContents($("regNo"));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      try { document.execCommand("copy") ? copied() : (b.textContent = "Number selected. Copy it now."); } catch (e) { b.textContent = "Number selected. Copy it now."; }
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(copied, fallback); else fallback();
+  };
+  window.addEventListener("pageshow", function () { $("pay").disabled = false; });
+
+  loadStatus();
+  if (reference) checkReference();
 })();
 </script>
-<script src="challenge-admin-extra.js"></script>
 </body>
 </html>
