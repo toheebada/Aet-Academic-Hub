@@ -177,6 +177,15 @@
       <div class="field"><label for="password">Create a password</label><input id="password" type="password" autocomplete="new-password" required minlength="6" maxlength="64" aria-describedby="passHint"><span class="hint" id="passHint">At least 6 characters. Don&apos;t use your name or phone number. You need this password to log in.</span></div>
       <div class="field"><label for="password2">Type the password again</label><input id="password2" type="password" autocomplete="new-password" required maxlength="64"></div>
       <label class="check"><input type="checkbox" id="show"> Show password</label>
+      <div class="field"><label for="ref_source">Who told you about this? (optional)</label>
+        <select id="ref_source" style="width:100%;min-height:50px;padding:12px 14px;border:1.5px solid #cdd2e1;border-radius:12px;background:var(--paper);color:inherit;font-family:inherit;font-size:16px">
+          <option value="">Choose one</option>
+          <option value="aet_group">AET WhatsApp group</option>
+          <option value="channel">A WhatsApp media channel</option>
+          <option value="faculty_group">A faculty or department group</option>
+          <option value="friend">A friend</option>
+        </select></div>
+      <div class="field" id="ref_channelBox" hidden><label for="ref_channel">Name of the channel</label><input id="ref_channel" type="text" maxlength="60"></div>
     </div>
     <div class="msg" id="formMsg" hidden role="alert"></div>
     <div class="actions"><button type="button" class="btn line back">Back</button><button class="btn navy">Continue</button></div>
@@ -351,6 +360,18 @@
   });
   $("show").onchange = function () { $("password").type = $("password2").type = this.checked ? "text" : "password"; };
 
+  // A partner's link (challenge?ref=name) fills the referral in for the student
+  var refLink = new URLSearchParams(location.search).get("ref") || "";
+  try {
+    if (refLink) localStorage.setItem("comp-ref", refLink);
+    else refLink = localStorage.getItem("comp-ref") || "";
+  } catch (e) {}
+  refLink = refLink.replace(/[-_+]+/g, " ").trim().slice(0, 60);
+  function refBox() { $("ref_channelBox").hidden = $("ref_source").value !== "channel"; }
+  if (refLink) { $("ref_source").value = "channel"; $("ref_channel").value = refLink; }
+  refBox();
+  $("ref_source").onchange = refBox;
+
   $("form").onsubmit = function (e) {
     e.preventDefault();
     var bad = fields.map(function (f) { return $(f); }).filter(function (i) { return !i.checkValidity(); })[0];
@@ -386,6 +407,9 @@
     if (!$("agree").checked) return say("payMsg", "Tick the box to confirm your details first.");
     var body = { action: "register", courses: chosen() };
     fields.forEach(function (f) { body[f] = $(f).value; });
+    body.ref_source = $("ref_source").value;
+    body.ref_channel = $("ref_channel").value.trim();
+    body.ref_link = !!refLink && body.ref_channel === refLink;
     $("pay").disabled = true; say("payMsg", "Opening Paystack...");
     call(body).then(function (d) { location.href = d.payment_url; })
       .catch(function (e) { $("pay").disabled = false; say("payMsg", e.message); });
