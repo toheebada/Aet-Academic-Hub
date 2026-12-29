@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0e5c">
+<title>AET E-Test Challenge · FUTMINNA 100 Level</title>
+<meta name="description" content="Register for the AET E-Test Challenge. Five first-year courses, one ₦500 registration, cash prizes and certificates for FUTMINNA 100-level students.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="challenge-ui.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a href="/" class="brand"><img src="assets/AET%20LOGO.jpg" alt=""><span><b>AET E-Test Challenge</b><small>Academic Excellence Team · FUTMINNA</small></span></a>
+    <nav aria-label="Main">
+      <a class="link" href="#courses-list">Courses</a>
+      <a class="link" href="#prizes">Prizes</a>
+      <a class="link" href="#rules">Rules</a>
+      <a class="btn ghost small" data-page="challenge-test" href="challenge-test.html">Log in</a>
+      <button class="btn gold small" id="topRegister" type="button" hidden>Register</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div id="home">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Season One · FUTMINNA 100 Level</span>
+        <h1>Your first year.<br><span>Your chance to shine.</span></h1>
+        <p class="lead">Take timed online tests in your first-year courses, see how you rank against other students, and win cash prizes and certificates.</p>
+        <div class="cta">
+          <button class="btn gold" id="goRegister" type="button" hidden>Register now · ₦500</button>
+          <a class="btn ghost" data-page="challenge-test" href="challenge-test.html">I have an AET number</a>
+        </div>
+        <p class="note">Paid but didn&apos;t get your AET number? <button class="btn text" id="goRecover" type="button">Check my payment</button></p>
+      </div>
+
+      <aside class="slip" aria-labelledby="state">
+        <div class="slip-top">
+          <div class="slip-label"><span>Registration</span><span class="live" id="liveTag" hidden>Open</span></div>
+          <h2 id="state">Checking registration...</h2>
+          <div class="units" id="count" hidden role="timer" aria-live="off"></div>
+          <p id="until" hidden></p>
+        </div>
+        <div class="tear" aria-hidden="true"></div>
+        <div class="slip-bottom">
+          <div class="fee"><span>One-time fee, any 3 to 5 courses</span><b>₦500</b></div>
+          <div class="prize-row"><div>Overall prizes<small>Take all five courses</small></div><b>₦10k · ₦7k · ₦5k</b></div>
+          <div class="prize-row"><div>Course prizes<small>One for each course</small></div><b>₦2,000 each</b></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="courses-list">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The five courses</span>
+        <h2>Pick at least three courses.</h2>
+        <p>The ₦500 fee is the same for three, four or five courses. Each course has its own test day, and the test can be taken any time from 2 pm to 10 pm that day.</p>
+      </div>
+      <div class="timetable" role="table" aria-label="Course tests">
+        <div class="tt-head" role="row"><span role="columnheader">Course</span><span role="columnheader">Subject</span><span class="c" role="columnheader">Questions</span><span class="c" role="columnheader">Marks each</span><span class="c" role="columnheader">Time</span></div>
+        <div class="tt-row" role="row"><span class="tt-code" role="cell">MTH101</span><span class="tt-name" role="cell"><strong>Mathematics</strong><small>20 questions · 2 marks each</small></span><span class="tt-cell" role="cell">20</span><span class="tt-cell" role="cell">2</span><span class="tt-time" role="cell">30 min</span></div>
+        <div class="tt-row" role="row"><span class="tt-code" role="cell">PHY101</span><span class="tt-name" role="cell"><strong>Physics</strong><small>30 questions · 1.5 marks each</small></span><span class="tt-cell" role="cell">30</span><span class="tt-cell" role="cell">1.5</span><span class="tt-time" role="cell">40 min</span></div>
+        <div class="tt-row" role="row"><span class="tt-code" role="cell">CHM101</span><span class="tt-name" role="cell"><strong>Chemistry</strong><small>30 questions · 1 mark each</small></span><span class="tt-cell" role="cell">30</span><span class="tt-cell" role="cell">1</span><span class="tt-time" role="cell">35 min</span></div>
+        <div class="tt-row" role="row"><span class="tt-code" role="cell">BIO101</span><span class="tt-name" role="cell"><strong>Biology</strong><small>30 questions · 1 mark each</small></span><span class="tt-cell" role="cell">30</span><span class="tt-cell" role="cell">1</span><span class="tt-time" role="cell">30 min</span></div>
+        <div class="tt-row" role="row"><span class="tt-code" role="cell">GST111</span><span class="tt-name" role="cell"><strong>General Studies</strong><small>40 questions · 1 mark each</small></span><span class="tt-cell" role="cell">40</span><span class="tt-cell" role="cell">1</span><span class="tt-time" role="cell">40 min</span></div>
+        <div class="tt-foot">Wrong answers <b>don&apos;t lose marks</b>. You get <b>one attempt</b> per course.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <div class="section-head"><span class="kicker">How it works</span><h2>Three simple steps.</h2></div>
+      <ol class="steps">
+        <li><div><strong>Register and pay once</strong><p>Enter your details, choose your courses and pay ₦500 with Paystack. You get an AET number. Save it.</p></div></li>
+        <li><div><strong>Take each test on its day</strong><p>Log in with your AET number between 2 pm and 10 pm. Start early so you get your full time.</p></div></li>
+        <li><div><strong>See your results</strong><p>When AET releases results, see your score, the correct answers, the leaderboard and your certificate.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="prizes">
+    <div class="wrap">
+      <div class="section-head"><span class="kicker">Prizes</span><h2>Cash prizes and certificates.</h2><p>To win an overall prize, take all five courses.</p></div>
+      <div class="podium">
+        <div class="place first"><span>1st overall</span><strong>Champion</strong><b>₦10,000</b></div>
+        <div class="place"><span>2nd overall</span><strong>Runner-up</strong><b>₦7,000</b></div>
+        <div class="place"><span>3rd overall</span><strong>Third place</strong><b>₦5,000</b></div>
+      </div>
+      <ul class="prize-notes">
+        <li>For each course, <b>₦2,000</b> goes to the best student who is not in the overall top three. One course prize per student.</li>
+        <li>Finish a course and you get a participation certificate. Winners also get a winner certificate.</li>
+        <li>Winners show their student ID before they are paid.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section alt" id="rules">
+    <div class="wrap">
+      <div class="section-head"><span class="kicker">Before you register</span><h2>Rules, clearly.</h2></div>
+      <div class="faq">
+        <details open><summary>During the test</summary><ul>
+          <li>One attempt per course. Wrong answers don&apos;t lose marks.</li>
+          <li><b>The clock keeps running</b> even if your network or phone goes off.</li>
+          <li>There&apos;s no retake if your own network or phone fails.</li>
+          <li>Your answers save as you go. When time ends, your test submits itself.</li>
+        </ul></details>
+        <details><summary>Ranking and ties</summary><ul>
+          <li>If two students have the same score, the faster one ranks higher.</li>
+          <li>Same score and same time: the prize money is shared.</li>
+        </ul></details>
+        <details><summary>Payment and refunds</summary><ul>
+          <li>Full refund if AET cancels or cannot hold the challenge. A failed round is rescheduled first.</li>
+          <li>No refund if you miss a test or change your mind.</li>
+          <li>Money left your account but no AET number? <b>Check your payment before paying again.</b></li>
+        </ul></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="closing">
+        <div><h2>Ready to take part?</h2><p>Registration takes about two minutes. Keep your matric number nearby.</p></div>
+        <a class="btn gold" data-page="challenge-test" href="challenge-test.html" id="closingCta">Go to student login</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section id="register" class="flow" hidden>
+  <form class="card" id="form" novalidate>
+    <ol class="stepper" aria-label="Step 1 of 3"><li class="now">Your details</li><li>Courses</li><li>Pay</li></ol>
+    <h1>Your details</h1>
+    <p class="intro">For FUTMINNA 100-level students only. Use your real details. Winners must show their student ID.</p>
+    <div class="fields">
+      <div class="field"><label for="full_name">Full name</label><input id="full_name" type="text" autocomplete="name" required minlength="3" maxlength="80" placeholder="As on your school ID"></div>
+      <div class="pair">
+        <div class="field"><label for="matric_no">Matric number</label><input id="matric_no" type="text" autocapitalize="characters" required minlength="5" maxlength="30"></div>
+        <div class="field"><label for="phone">WhatsApp number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="08012345678"></div>
+      </div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required maxlength="120"></div>
+      <div class="pair">
+        <div class="field"><label for="department">Department</label><input id="department" type="text" required maxlength="80"></div>
+        <div class="field"><label for="faculty">School / Faculty</label><input id="faculty" type="text" required maxlength="80"></div>
+      </div>
+      <div class="field"><label for="password">Create a password</label><input id="password" type="password" autocomplete="new-password" required minlength="6" maxlength="64" aria-describedby="passHint"><span class="hint" id="passHint">At least 6 characters. Don&apos;t use your name or phone number. You need this password to log in.</span></div>
+      <label class="check"><input type="checkbox" id="show"> Show password</label>
+    </div>
+    <div class="msg" id="formMsg" hidden role="alert"></div>
+    <div class="actions"><button type="button" class="btn line back">Back</button><button class="btn navy">Continue</button></div>
+  </form>
+</section>
+
+<section id="courses" class="flow" hidden>
+  <form class="card" id="courseForm">
+    <ol class="stepper" aria-label="Step 2 of 3"><li class="done">Your details</li><li class="now">Courses</li><li>Pay</li></ol>
+    <h1>Choose your courses</h1>
+    <p class="intro">Pick at least three. The fee is ₦500 for three, four or all five. Take all five to compete for the overall prize.</p>
+    <div class="picks">
+      <label class="pick"><input type="checkbox" name="course" value="MTH101" checked><span><strong>MTH101 · Mathematics</strong><small>20 questions · 30 minutes</small></span></label>
+      <label class="pick"><input type="checkbox" name="course" value="PHY101" checked><span><strong>PHY101 · Physics</strong><small>30 questions · 40 minutes</small></span></label>
+      <label class="pick"><input type="checkbox" name="course" value="CHM101" checked><span><strong>CHM101 · Chemistry</strong><small>30 questions · 35 minutes</small></span></label>
+      <label class="pick"><input type="checkbox" name="course" value="BIO101" checked><span><strong>BIO101 · Biology</strong><small>30 questions · 30 minutes</small></span></label>
+      <label class="pick"><input type="checkbox" name="course" value="GST111" checked><span><strong>GST111 · General Studies</strong><small>40 questions · 40 minutes</small></span></label>
+    </div>
+    <p class="pick-count" id="pickCount" aria-live="polite"></p>
+    <div class="msg" id="courseMsg" hidden role="alert"></div>
+    <div class="actions"><button type="button" class="btn line" id="toDetails">Back</button><button class="btn navy">Continue</button></div>
+  </form>
+</section>
+
+<section id="confirm" class="flow" hidden>
+  <div class="card">
+    <ol class="stepper" aria-label="Step 3 of 3"><li class="done">Your details</li><li class="done">Courses</li><li class="now">Pay</li></ol>
+    <h1>Check and pay</h1>
+    <p class="intro">Check your details carefully. You can&apos;t change them after you pay.</p>
+    <div class="summary" id="summary"></div>
+    <div class="total"><span>One-time registration</span><b>₦500</b></div>
+    <label class="check"><input type="checkbox" id="agree"> I am a FUTMINNA 100-level student, my details are correct, and I accept the test and refund rules.</label>
+    <div class="actions"><button class="btn line" id="edit" type="button">Edit</button><button class="btn gold" id="pay" type="button">Pay ₦500</button></div>
+    <div class="msg" id="payMsg" hidden role="alert"></div>
+    <p class="secure">You&apos;ll pay on Paystack&apos;s secure page, then come back here.</p>
+  </div>
+</section>
+
+<section id="recover" class="flow slim" hidden>
+  <form class="card" id="recoverForm">
+    <h1>Check my payment</h1>
+    <p class="intro">Paid but didn&apos;t get your AET number? Enter the WhatsApp number and password you registered with. Please don&apos;t pay twice.</p>
+    <div class="fields">
+      <div class="field"><label for="rphone">WhatsApp number</label><input id="rphone" type="tel" inputmode="tel" autocomplete="tel" required></div>
+      <div class="field"><label for="rpass">Password</label><input id="rpass" type="password" autocomplete="current-password" required></div>
+    </div>
+    <div class="actions"><button type="button" class="btn line back">Back</button><button class="btn navy" id="rbtn">Check</button></div>
+    <div class="msg" id="recMsg" hidden role="status"></div>
+  </form>
+</section>
+
+<section id="result" class="flow slim" hidden>
+  <div class="card center" aria-live="polite">
+    <div class="badge-ok" id="okMark" aria-hidden="true" hidden>&#10003;</div>
+    <h1 id="rTitle">Confirming your payment...</h1>
+    <p class="intro" id="rText">Please don&apos;t close this page.</p>
+    <p class="regno" id="regNo" hidden></p>
+    <div class="stack">
+      <button class="btn navy block" id="copy" type="button" hidden>Copy my AET number</button>
+      <a class="btn gold block" id="toLogin" data-page="challenge-test" href="challenge-test.html" hidden>Go to student login</a>
+      <button class="btn navy block" id="retry" type="button" hidden>Check again</button>
+      <button class="btn line block back" id="done" type="button" hidden>Back to home</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>Need help? <a href="https://wa.me/2348050804036">WhatsApp AET</a> · <a href="/">AET Academic Hub</a></footer>
+
+<script>
+(function () {
+  var API = "https://mhypbnstjyzfcnohdkse.supabase.co/functions/v1/comp-api-ts";
+  var $ = function (id) { return document.getElementById(id); };
+  var fields = ["full_name", "matric_no", "phone", "email", "department", "faculty", "password"];
+  var NEW = /-new/.test(location.pathname) ? "-new" : "";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-page]"), function (a) { a.href = a.getAttribute("data-page") + NEW + ".html"; });
+  var reference = new URLSearchParams(location.search).get("reference");
+
+  function show(name) {
+    ["home", "register", "courses", "confirm", "recover", "result"].forEach(function (s) { $(s).hidden = s !== name; });
+    window.scrollTo(0, 0);
+  }
+  function say(id, text) { $(id).textContent = text || ""; $(id).hidden = !text; }
+  function call(body) {
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "Something went wrong"); return d; }); })
+      .catch(function (e) { throw e instanceof TypeError ? new Error("No network. Check your data and try again.") : e; });
+  }
+
+  function pair(name, value) {
+    var d = document.createElement("div"), s = document.createElement("small"), b = document.createElement("b");
+    s.textContent = name; b.textContent = value; d.append(s, b); return d;
+  }
+  function chosen() {
+    return Array.prototype.map.call(document.querySelectorAll("input[name=course]:checked"), function (c) { return c.value; });
+  }
+
+  function units(values) {
+    $("count").textContent = "";
+    ["days", "hours", "mins", "secs"].forEach(function (name, i) {
+      var box = document.createElement("div"), n = document.createElement("b");
+      n.textContent = values[i]; box.append(n, name); $("count").append(box);
+    });
+    $("count").hidden = false;
+  }
+  function closed() {
+    $("state").textContent = "Registration is closed";
+    units(["00", "00", "00", "00"]);
+    $("until").hidden = true; $("goRegister").hidden = true; $("topRegister").hidden = true; $("liveTag").hidden = true;
+  }
+  function loadStatus() {
+    call({ action: "status" }).then(function (s) {
+      var end = s.deadline ? Date.parse(s.deadline) : 0;
+      var skew = s.now ? Date.parse(s.now) - Date.now() : 0;
+      if (!s.open) {
+        if (end && end <= Date.now() + skew) return closed();
+        $("state").textContent = "Registration is not open yet."; return;
+      }
+      $("state").textContent = "Closes in";
+      $("goRegister").hidden = false; $("topRegister").hidden = false; $("until").hidden = false; $("liveTag").hidden = false;
+      $("closingCta").textContent = "Register now · ₦500"; $("closingCta").removeAttribute("href");
+      $("closingCta").setAttribute("role", "button"); $("closingCta").tabIndex = 0;
+      $("closingCta").onclick = function (e) { e.preventDefault(); show("register"); };
+      $("until").textContent = "Deadline: " + new Date(s.deadline).toLocaleString("en-NG", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Lagos" }) + " (Nigeria time)";
+      (function tick() {
+        var left = Math.floor((end - Date.now() - skew) / 1000);
+        if (left <= 0) return closed();
+        units([Math.floor(left / 86400), Math.floor(left % 86400 / 3600), Math.floor(left % 3600 / 60), left % 60]
+          .map(function (v) { return (v < 10 ? "0" : "") + v; }));
+        setTimeout(tick, 1000);
+      })();
+    }).catch(function (e) { $("state").textContent = e.message; });
+  }
+
+  function outcome(r) {
+    show("result");
+    var ok = r.result === "ok";
+    $("rTitle").textContent = ok ? "You're in!" : r.result === "duplicate" ? "You paid twice" :
+      r.result === "not_paid" ? "Payment not confirmed yet" : "We need to check this";
+    $("rText").textContent = ok ? "This is your AET number. Take a screenshot now. You log in with this number and your password." :
+      r.result === "duplicate" ? "You already have an account. Message AET on WhatsApp for your refund." :
+      r.result === "not_paid" ? "If money left your account, wait a few minutes and check again. Please don't pay twice." :
+      "Message AET on WhatsApp with your phone number.";
+    $("regNo").textContent = r.reg_no || ""; $("regNo").hidden = !ok; $("copy").hidden = !ok; $("toLogin").hidden = !ok; $("okMark").hidden = !ok;
+    $("retry").hidden = r.result !== "not_paid"; $("done").hidden = false;
+  }
+
+  function checkReference() {
+    show("result");
+    $("rTitle").textContent = "Confirming your payment..."; $("rText").textContent = "Please don't close this page.";
+    $("retry").hidden = true; $("done").hidden = true; $("okMark").hidden = true; $("toLogin").hidden = true;
+    call({ action: "check", reference: reference }).then(outcome).catch(function (e) {
+      $("rTitle").textContent = "Could not confirm yet"; $("rText").textContent = e.message;
+      $("retry").hidden = false; $("done").hidden = false;
+    });
+  }
+
+  function countPicks() {
+    var n = chosen().length;
+    $("pickCount").innerHTML = "";
+    var b = document.createElement("b"); b.textContent = n + " of 5";
+    $("pickCount").append(b, n < 3 ? " selected. Pick " + (3 - n) + " more." : n === 5 ? " selected. You qualify for the overall prize." : " selected.");
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("input[name=course]"), function (c) { c.onchange = countPicks; });
+  countPicks();
+
+  $("goRegister").onclick = $("topRegister").onclick = function () { show("register"); };
+  $("goRecover").onclick = function () { say("recMsg", ""); show("recover"); };
+  $("edit").onclick = function () { show("register"); };
+  Array.prototype.forEach.call(document.querySelectorAll(".back"), function (b) {
+    b.onclick = function () { reference = null; history.replaceState(null, "", location.pathname); show("home"); };
+  });
+  $("show").onchange = function () { $("password").type = this.checked ? "text" : "password"; };
+
+  $("form").onsubmit = function (e) {
+    e.preventDefault();
+    var bad = fields.map(function (f) { return $(f); }).filter(function (i) { return !i.checkValidity(); })[0];
+    if (bad) {
+      var label = document.querySelector("label[for=" + bad.id + "]").textContent;
+      say("formMsg", bad.validity.valueMissing ? label + " is required." : "Check your " + label.toLowerCase() + ".");
+      return bad.focus();
+    }
+    say("formMsg", "");
+    var box = $("summary"); box.textContent = "";
+    var names = ["Full name", "Matric number", "WhatsApp number", "Email", "Department", "School / Faculty"];
+    names.forEach(function (n, i) {
+      box.append(pair(n, $(fields[i]).value.trim()));
+    });
+    say("courseMsg", ""); show("courses");
+  };
+
+  $("toDetails").onclick = function () { show("register"); };
+  $("courseForm").onsubmit = function (e) {
+    e.preventDefault();
+    var list = chosen();
+    if (list.length < 3) return say("courseMsg", "Choose at least three courses. You have " + list.length + ".");
+    var old = $("courseList"); if (old) old.remove();
+    var row = pair("Courses", list.join(", ")); row.id = "courseList"; $("summary").append(row);
+    say("payMsg", ""); show("confirm");
+  };
+
+  $("pay").onclick = function () {
+    if (!$("agree").checked) return say("payMsg", "Tick the box to confirm your details first.");
+    var body = { action: "register", courses: chosen() };
+    fields.forEach(function (f) { body[f] = $(f).value; });
+    $("pay").disabled = true; say("payMsg", "Opening Paystack...");
+    call(body).then(function (d) { location.href = d.payment_url; })
+      .catch(function (e) { $("pay").disabled = false; say("payMsg", e.message); });
+  };
+
+  $("recoverForm").onsubmit = function (e) {
+    e.preventDefault();
+    $("rbtn").disabled = true; say("recMsg", "Checking...");
+    call({ action: "recover", phone: $("rphone").value, password: $("rpass").value })
+      .then(function (r) {
+        say("recMsg", "");
+        if (r.result === "not_paid") return say("recMsg", "No confirmed payment yet. If money left your account, try again in a few minutes.");
+        outcome(r);
+      })
+      .catch(function (e) { say("recMsg", e.message); })
+      .then(function () { $("rbtn").disabled = false; });
+  };
+
+  $("retry").onclick = checkReference;
+  $("copy").onclick = function () {
+    var b = this, text = $("regNo").textContent;
+    function copied() { b.textContent = "Copied"; }
+    function fallback() {
+      var range = document.createRange(); range.selectNodeContents($("regNo"));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      try { document.execCommand("copy") ? copied() : (b.textContent = "Number selected. Copy it now."); } catch (e) { b.textContent = "Number selected. Copy it now."; }
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(copied, fallback); else fallback();
+  };
+  window.addEventListener("pageshow", function () { $("pay").disabled = false; });
+
+  loadStatus();
+  if (reference) checkReference();
+})();
+</script>
+</body>
+</html>

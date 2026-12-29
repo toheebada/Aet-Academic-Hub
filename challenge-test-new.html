@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0e5c">
+<title>AET E-Test Challenge · Student login</title>
+<meta name="description" content="Log in with your AET number to take your E-Test Challenge courses, see results, corrections, leaderboards and certificates.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="challenge-ui.css">
+<style>body.in-test .top,body.in-test footer{display:none}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a href="/" class="brand"><img src="assets/AET%20LOGO.jpg" alt=""><span><b>AET E-Test Challenge</b><small>Student space</small></span></a>
+    <nav aria-label="Main">
+      <a class="btn gold small" id="toRegister" data-page="challenge" href="challenge.html">Register</a>
+      <a class="btn ghost small" href="https://wa.me/2348050804036">Help</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<form class="flow slim" id="login" hidden>
+  <div class="card">
+    <span class="kicker">Student login</span>
+    <h1>Welcome back</h1>
+    <p class="intro">Log in with the AET number you got after paying, and the password you created.</p>
+    <div class="fields">
+      <div class="field"><label for="reg">AET number</label><input id="reg" placeholder="AET001" autocapitalize="characters" autocomplete="username" required></div>
+      <div class="field"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required></div>
+    </div>
+    <div class="actions"><button class="btn navy block" id="loginBtn">Log in</button></div>
+    <p class="muted" style="margin-top:16px">Forgot your password? <a href="https://wa.me/2348050804036">Message AET</a> from your registered WhatsApp number.</p>
+    <p class="muted" style="margin-top:6px">Only one phone can be logged in at a time.</p>
+  </div>
+</form>
+
+<section id="home" class="dash" hidden>
+  <div class="wrap">
+    <div class="welcome"><span class="kicker">Your student space</span><h1 id="hello"></h1><p id="who"></p></div>
+    <div class="dash-grid">
+      <section class="panel" aria-labelledby="myCourses">
+        <div class="panel-head"><h2 id="myCourses">My courses</h2><small id="count"></small></div>
+        <div id="courses"></div>
+      </section>
+      <aside class="panel" aria-labelledby="progressTitle">
+        <div class="panel-head"><h2 id="progressTitle">Season progress</h2></div>
+        <div class="stats">
+          <div class="stat"><small>Courses chosen</small><strong id="chosenN"></strong></div>
+          <div class="stat"><small>Tests done</small><strong id="doneN"></strong></div>
+        </div>
+        <div class="leader" id="leader" hidden><small id="lastName"></small><b id="lastScore"></b><a href="#" id="lastBoard">See the course leaderboard</a></div>
+        <div class="side-actions"><button class="btn line" id="refresh" type="button">Refresh</button><button class="btn line" id="out" type="button">Sign out</button></div>
+        <div class="helpbox"><b>Test day tips</b><span>Tests open 2 pm to 10 pm on each course day. Use good network, charge your phone and start early.</span></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="review" class="flow" hidden>
+  <div class="card"><h1 id="infoTitle"></h1><div id="info"></div></div>
+  <div class="actions"><button class="btn navy block" id="infoBack" type="button">Back to my courses</button></div>
+</section>
+
+<section id="rules" class="flow slim" hidden>
+  <div class="card">
+    <span class="kicker">Read before you start</span>
+    <h1 id="rulesTitle" style="margin:4px 0 16px"></h1>
+    <ul class="rule-list" id="rulesList"></ul>
+    <div class="actions"><button class="btn line" id="notYet" type="button">Not yet</button><button class="btn gold" id="start" type="button">Start test</button></div>
+  </div>
+</section>
+
+<section id="test" hidden>
+  <div class="exam-bar">
+    <div class="wrap">
+      <div class="exam-course"><span id="title"></span><small id="place"></small></div>
+      <div class="clock"><small>Time left</small><span id="clock" role="timer" aria-live="off"></span></div>
+    </div>
+    <div class="exam-progress" aria-hidden="true"><i id="fill"></i></div>
+  </div>
+  <div class="wrap exam-body">
+    <section class="question" aria-labelledby="question">
+      <div class="qtop"><span class="qbadge" id="qnum"></span><span id="qmarks"></span></div>
+      <h2 id="question"></h2>
+      <div id="options" role="group" aria-label="Answer options"></div>
+      <div class="save" id="saved" role="status"></div>
+      <div class="qnav"><button class="btn line" id="prev" type="button">Previous</button><button class="btn navy" id="next" type="button">Next</button></div>
+    </section>
+    <aside class="panel navigator">
+      <h3>All questions</h3>
+      <div class="legend"><span><i class="a"></i>Answered</span><span><i></i>Not yet</span><span><i class="c"></i>Current</span></div>
+      <div class="qgrid" id="grid"></div>
+      <p id="answered"></p>
+      <button class="btn gold block" id="submit" type="button">Review and submit</button>
+      <p class="exam-note">Your answers save as you go. Keep this page open until you see &quot;Test submitted&quot;.</p>
+    </aside>
+  </div>
+  <div class="overlay" id="sure" hidden role="dialog" aria-modal="true" aria-labelledby="sureTitle">
+    <div class="card center"><h1 id="sureTitle">Submit your test?</h1><p class="intro" id="sureText"></p><div class="actions"><button class="btn line" id="no" type="button">Go back</button><button class="btn navy" id="yes" type="button">Yes, submit</button></div></div>
+  </div>
+</section>
+
+<section id="done" class="flow slim" hidden>
+  <div class="card center" aria-live="polite"><div class="badge-ok" aria-hidden="true">&#10003;</div><h1 id="doneTitle"></h1><p class="intro" id="doneText"></p><button class="btn navy block" id="back" type="button">Back to my courses</button></div>
+</section>
+
+<div class="msg" id="msg" hidden role="status"></div>
+</main>
+<footer>Need help? <a href="https://wa.me/2348050804036">WhatsApp AET</a> · <a href="/">AET Academic Hub</a></footer>
+
+<script>
+(function () {
+  var API = "https://mhypbnstjyzfcnohdkse.supabase.co/functions/v1/comp-api-ts";
+  var $ = function (id) { return document.getElementById(id); };
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var NEW = /-new/.test(location.pathname) ? "-new" : "";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-page]"), function (a) { a.href = a.getAttribute("data-page") + NEW + ".html"; });
+  var token = store.get("comp-token") || "", chosen = null, test = null, answers = {}, pending = {}, at = 0;
+  var away = 0, endsAt = 0, ticker = null, sending = false, finishing = false, retry = null;
+
+  function show(name) {
+    ["login", "home", "review", "rules", "test", "done"].forEach(function (s) { $(s).hidden = s !== name; });
+    $("toRegister").hidden = name !== "login";
+    document.body.classList.toggle("in-test", name === "test");
+    window.scrollTo(0, 0);
+  }
+  function say(t) { $("msg").textContent = t || ""; $("msg").hidden = !t; }
+  function call(body) {
+    if (token && body.action !== "login") body.token = token;
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().then(function (d) {
+          if (!r.ok) { var e = new Error(d.error || "Something went wrong"); e.status = r.status; throw e; }
+          return d;
+        });
+      });
+  }
+  function fail(e) {
+    if (e.status === 401 && token) { token = ""; store.set("comp-token", null); stop(); show("login"); say("Log in again. Only one phone can be logged in at a time."); return; }
+    say(e.status ? e.message : "No network. Check your data and try again.");
+  }
+  function maths(node) {
+    if (window.renderMathInElement) renderMathInElement(node, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
+  }
+  function el(tag, text, cls) { var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+  function when(iso) { return new Date(iso).toLocaleString("en-NG", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" }); }
+
+  var WORDS = { result: "Result out", not_set: "Date coming", upcoming: "Upcoming", available: "Open now", in_progress: "In progress", submitted: "Submitted", closed: "Closed" };
+  var NAMES = { MTH101: "Mathematics", PHY101: "Physics", CHM101: "Chemistry", BIO101: "Biology", GST111: "General Studies" };
+  function button(text, cls, fn) { var b = el("button", text, "btn " + cls); b.type = "button"; b.onclick = fn; return b; }
+  function row(tag, cls, title, lines) {
+    var r = el("div", "", "course-row"), left = el("div", ""), right = el("div", "", "rowright");
+    var head = el("div", ""); head.append(el("strong", title), el("span", tag, "mini-tag " + cls)); left.append(head);
+    lines.forEach(function (t) { left.append(el("p", t)); });
+    r.append(left, right); return { row: r, left: left, right: right };
+  }
+  function home(d) {
+    $("hello").textContent = "Welcome, " + d.first_name; $("who").textContent = d.reg_no + " · Your courses, test days and results";
+    var box = $("courses"); box.textContent = "";
+    var done = 0, last = null;
+    d.courses.forEach(function (c) {
+      var lines = [c.questions + " questions · " + c.minutes + " minutes"];
+      if (c.opens_at) lines.push(when(c.opens_at) + " to " + when(c.closes_at));
+      else if (c.status === "not_set") lines.push("AET will announce the test day soon.");
+      if (c.status === "submitted") lines.push("Test submitted. Your result comes when AET releases it.");
+      var kind = c.status === "result" || c.status === "submitted" ? "done" : c.status === "available" || c.status === "in_progress" ? "" : "wait";
+      var r = row(WORDS[c.status], kind, c.code + " · " + NAMES[c.code], lines);
+      if (kind === "done") done++;
+      if (c.status === "available" || c.status === "in_progress") {
+        r.right.append(button(c.status === "available" ? "Start test" : "Continue test", "gold", function () {
+          say(""); if (c.status === "in_progress") { chosen = c; begin(); } else rules(c);
+        }));
+      }
+      if (c.result) {
+        last = c;
+        r.left.append(el("p", c.result.percent + "%  (" + c.result.score + " of " + c.result.total + " marks)", "score"));
+        if (c.result.excluded) r.left.append(el("p", "Not ranked. Message AET."));
+        r.right.append(button("See corrections", "line", function () { review(c); }));
+      }
+      if (c.released) r.right.append(button("Leaderboard", "line", function () { board(c.code); }));
+      if (!r.right.children.length) r.right.remove();
+      box.append(r.row);
+    });
+    if (d.all_released) {
+      var ch = d.championship;
+      var o = row("Season result", "done", "Overall championship",
+        [ch && ch.position ? ch.percent + "% · position " + ch.position + " of " + ch.of : "Only students who completed all five courses are ranked."]);
+      o.right.append(button("Overall leaderboard", "navy", function () { board("overall"); }));
+      box.prepend(o.row);
+    }
+    $("count").textContent = d.courses.length + " selected";
+    $("chosenN").textContent = d.courses.length + " of 5"; $("doneN").textContent = done + " of " + d.courses.length;
+    $("leader").hidden = !last;
+    if (last) {
+      $("lastName").textContent = "Latest result · " + last.code; $("lastScore").textContent = last.result.percent + "%";
+      $("lastBoard").onclick = function (e) { e.preventDefault(); board(last.code); };
+    }
+    show("home");
+  }
+  function load() { say(""); return call({ action: "me" }).then(home).catch(function (e) { if (!e.status) show("home"); fail(e); }); }
+
+  function review(c) {
+    var course = c.code; say("");
+    call({ action: "review", course: course }).then(function (d) {
+      $("infoTitle").textContent = course + " corrections";
+      var box = $("info"); box.textContent = "";
+      var hero = el("div", "", "resulthero"), words = el("div", "");
+      words.append(el("h2", course + " · " + NAMES[course]), el("p", c.result.score + " of " + c.result.total + " marks"));
+      hero.append(el("span", c.result.percent + "%", "scorebubble"), words); box.append(hero);
+      d.questions.forEach(function (q, i) {
+        var item = el("div", "", "item");
+        item.append(el("strong", (i + 1) + ". " + q.q));
+        q.o.forEach(function (text, k) {
+          var mark = k === q.a ? "  ✓ correct" : k === q.mine ? "  ✗ your answer" : "";
+          item.append(el("div", "ABCD"[k] + ") " + text + mark, k === q.a ? "right" : k === q.mine ? "wrong" : ""));
+        });
+        if (q.mine === null) item.append(el("div", "You did not answer this.", "wrong"));
+        if (q.e) item.append(el("div", "Why: " + q.e, "muted"));
+        box.append(item);
+      });
+      maths(box); show("review");
+    }).catch(fail);
+  }
+  function board(course) {
+    say("");
+    call({ action: "board", course: course }).then(function (d) {
+      $("infoTitle").textContent = (course === "overall" ? "Overall" : course) + " leaderboard";
+      var box = $("info"); box.textContent = "";
+      function line(x) {
+        var row = el("div", "", "rank" + (x.me ? " mine" : ""));
+        row.append(el("span", x.position + ". " + x.name + (x.me ? " (you)" : "")), el("strong", x.percent + "%"));
+        box.append(row);
+      }
+      d.top.forEach(line);
+      if (d.mine && d.mine.position > 10) { box.append(el("div", "...", "muted")); line(d.mine); }
+      box.append(el("p", d.of ? d.of + " ranked. Equal score: faster time ranks higher." : "No one is ranked yet.", "muted"));
+      show("review");
+    }).catch(fail);
+  }
+
+  function rules(c) {
+    chosen = c; $("rulesTitle").textContent = c.code + " · " + NAMES[c.code];
+    var ul = $("rulesList"); ul.textContent = "";
+    [c.questions + " questions, " + c.minutes + " minutes, " + c.marks + " mark(s) each.", "Wrong answers don't lose marks. Unanswered questions score zero.", "You get one attempt only.",
+      "Once you start, the clock does not stop, even if your network or phone goes off.", "When time ends, your test submits itself.", "Stay on this screen. AET can see how often you leave it."]
+      .forEach(function (t) { ul.append(el("li", t)); });
+    $("start").disabled = false; show("rules");
+  }
+
+  function begin() {
+    $("start").disabled = true;
+    call({ action: "start", course: chosen.code }).then(function (d) {
+      test = d; finishing = false; at = 0; say("");
+      away = Number(store.get("comp-away-" + d.attempt)) || 0;
+      // only answers that never reached the server are kept on the phone
+      var kept = {}; try { kept = JSON.parse(store.get("comp-" + d.attempt) || "{}"); } catch (e) {}
+      answers = {}; pending = {};
+      Object.keys(d.answers).forEach(function (k) { answers[k] = d.answers[k]; });
+      Object.keys(kept).forEach(function (k) { answers[k] = kept[k]; pending[k] = kept[k]; });
+      // time comes from the server, so changing the phone clock does nothing
+      endsAt = performance.now() + d.seconds_left * 1000;
+      var wall = Date.now() + d.seconds_left * 1000;
+      $("sure").hidden = true; $("submit").hidden = false;
+      $("title").textContent = d.course + " · " + NAMES[d.course];
+      show("test"); draw(); flush();
+      clearInterval(ticker);
+      ticker = setInterval(function () { tick(wall); }, 500); tick(wall);
+    }).catch(function (e) { $("start").disabled = false; fail(e); });
+  }
+
+  function tick(wall) {
+    // the second clock covers phones that pause timers while the screen is off
+    var left = Math.max(0, Math.ceil(Math.min(endsAt - performance.now(), wall - Date.now()) / 1000));
+    var m = Math.floor(left / 60), s = left % 60;
+    $("clock").textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    $("clock").className = left <= 60 ? "low" : "";
+    if (!left && !finishing) finish(true);
+  }
+
+  function draw() {
+    var q = test.questions[at], n = test.questions.length;
+    $("place").textContent = "Question " + (at + 1) + " of " + n;
+    $("qnum").textContent = "QUESTION " + (at + 1) + " OF " + n;
+    $("qmarks").textContent = chosen.marks + (Number(chosen.marks) === 1 ? " mark" : " marks");
+    $("question").textContent = q.q; maths($("question"));
+    var box = $("options"); box.textContent = "";
+    q.o.forEach(function (text, k) {
+      var b = el("button", "", "option" + (answers[at] === k ? " sel" : ""));
+      b.append(el("span", "ABCD"[k], "letter"), el("span", text));
+      b.type = "button"; b.setAttribute("aria-pressed", answers[at] === k);
+      b.onclick = function () {
+        if (finishing) return;
+        answers[at] = k; pending[at] = k; keep(); draw(); flush();
+      };
+      box.append(b);
+    });
+    maths(box);
+    $("prev").disabled = at === 0; $("next").disabled = at === n - 1;
+    var grid = $("grid"); grid.textContent = "";
+    test.questions.forEach(function (x, i) {
+      var b = el("button", i + 1, (answers[i] !== undefined ? "answered" : "") + (i === at ? " current" : ""));
+      b.type = "button"; b.setAttribute("aria-label", "Question " + (i + 1) + (answers[i] !== undefined ? ", answered" : ", not answered"));
+      if (i === at) b.setAttribute("aria-current", "true");
+      b.onclick = function () { at = i; draw(); $("question").scrollIntoView({ block: "center" }); };
+      grid.append(b);
+    });
+    status();
+  }
+  function keep() { if (test) store.set("comp-" + test.attempt, JSON.stringify(pending)); }
+  function status(bad) {
+    var got = Object.keys(answers).length;
+    $("fill").style.width = got / test.questions.length * 100 + "%";
+    $("answered").textContent = got + " of " + test.questions.length + " answered";
+    var waiting = Object.keys(pending).length;
+    $("saved").textContent = bad ? "Not saved yet. Check your network. Retrying..." : waiting ? "Saving..." : answers[at] !== undefined ? "Answer saved ✓" : "Not answered yet";
+    $("saved").style.color = bad ? "var(--bad)" : answers[at] === undefined ? "var(--muted)" : "";
+  }
+
+  function flush() {
+    if (sending || finishing || !test || !Object.keys(pending).length) return;
+    sending = true; clearTimeout(retry);
+    var batch = {}; Object.keys(pending).forEach(function (k) { batch[k] = pending[k]; });
+    status();
+    call({ action: "save", attempt: test.attempt, answers: batch, away: away }).then(function () {
+      sending = false;
+      Object.keys(batch).forEach(function (k) { if (pending[k] === batch[k]) delete pending[k]; });
+      keep(); status(); flush();
+    }).catch(function (e) {
+      sending = false;
+      if (e.status === 401) return fail(e);
+      if (e.status === 409) return finish(true);
+      status(true); retry = setTimeout(flush, 4000);
+    });
+  }
+
+  function stop() { clearInterval(ticker); clearTimeout(retry); test = null; }
+  function closeOut(id, title, text) {
+    stop(); store.set("comp-" + id, null); say("");
+    $("doneTitle").textContent = title; $("doneText").textContent = text;
+    show("done");
+  }
+  function finish(timeUp) {
+    if (!test) return;
+    finishing = true; clearTimeout(retry);
+    $("submit").hidden = true; $("sure").hidden = true;
+    say(timeUp ? "Time is up. Submitting..." : "Submitting...");
+    var id = test.attempt;
+    call({ action: "submit", attempt: id, answers: answers, away: away }).then(function () {
+      closeOut(id, "Test submitted", timeUp ? "Your time ended. Answers saved in time were marked. Results come when AET releases them." : "Well done. Results come when AET releases them.");
+    }).catch(function (e) {
+      if (e.status === 401) return fail(e);
+      // the server already closed this attempt, so retrying can never succeed
+      if (e.status === 409) return closeOut(id, "Test closed", "This test was already submitted or its time ended. Answers saved in time were marked.");
+      say(e.status ? "Not submitted yet: " + e.message + " Keep this page open. Retrying..." : "Not submitted yet: no network. Keep this page open. Retrying...");
+      retry = setTimeout(function () { finish(timeUp); }, 4000);
+    });
+  }
+
+  $("login").onsubmit = function (e) {
+    e.preventDefault(); token = ""; say(""); $("loginBtn").disabled = true;
+    call({ action: "login", reg_no: $("reg").value, password: $("pass").value }).then(function (d) {
+      token = d.token; store.set("comp-token", token); $("pass").value = ""; home(d);
+    }).catch(fail).then(function () { $("loginBtn").disabled = false; });
+  };
+  $("out").onclick = function () { token = ""; store.set("comp-token", null); say(""); show("login"); };
+  $("refresh").onclick = load; $("infoBack").onclick = load; $("back").onclick = load; $("notYet").onclick = load; $("start").onclick = begin;
+  $("prev").onclick = function () { at--; draw(); };
+  $("next").onclick = function () { at++; draw(); };
+  $("submit").onclick = function () {
+    var left = test.questions.length - Object.keys(answers).length;
+    $("sureText").textContent = (left ? left + " question(s) not answered. " : "All questions answered. ") + "You cannot reopen the test after submitting.";
+    $("sure").hidden = false; $("no").focus();
+  };
+  $("no").onclick = function () { $("sure").hidden = true; $("submit").focus(); };
+  $("yes").onclick = function () { finish(false); };
+  window.addEventListener("online", flush);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && test && !finishing) { away++; store.set("comp-away-" + test.attempt, String(away)); }
+  });
+
+  if (token) load(); else show("login");
+})();
+</script>
+<script src="challenge-extra.js"></script>
+</body>
+</html>
