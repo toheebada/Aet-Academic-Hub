@@ -28,7 +28,7 @@
   .q button{padding:6px 10px;font-size:12px}
   .tag{display:inline-block;background:#fff7cc;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
   .right{font-weight:700;color:#0a6b3d} .bad{background:#fdecec;border-radius:10px;padding:10px 12px;font-size:14px;white-space:pre-wrap}
-  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:10px}
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:10px}
   .tabs button{margin:0;padding:10px 0;font-size:13px}
   [hidden]{display:none!important}
 </style>
@@ -43,7 +43,7 @@
 </form>
 
 <div id="app" hidden>
-  <div class="tabs"><button type="button" id="tabStudents">Students</button><button type="button" class="alt" id="tabQuestions">Questions</button><button type="button" class="alt" id="tabRounds">Rounds</button><button type="button" class="alt" id="tabResults">Results</button></div>
+  <div class="tabs"><button type="button" id="tabStudents">Students</button><button type="button" class="alt" id="tabQuestions">Questions</button><button type="button" class="alt" id="tabRounds">Rounds</button><button type="button" class="alt" id="tabResults">Results</button><button type="button" class="alt" id="tabRefs">Referrals</button></div>
   <div id="studentsTab">
   <div class="card">
     <div class="big" id="totals"></div>
@@ -72,6 +72,11 @@
     <div id="people"></div>
   </div>
   <div class="card"><h2>Admin record (last 30)</h2><div id="log" class="muted"></div></div>
+  </div>
+  <div id="refsTab" hidden>
+    <div class="card"><h2>Who brought them</h2><div class="muted" id="f_note"></div>
+      <div id="f_list"></div>
+      <button type="button" id="f_csv">Download</button><button type="button" class="alt" id="f_refresh">Refresh</button></div>
   </div>
   <div id="roundsTab" hidden></div>
   <div id="resultsTab" hidden>
@@ -386,18 +391,66 @@
     a.download = "results-" + $("r_course").value + ".csv"; a.click();
   };
   function tab(name) {
-    [["results", "tabResults"], ["students", "tabStudents"], ["questions", "tabQuestions"], ["rounds", "tabRounds"]].forEach(function (t) {
+    [["results", "tabResults"], ["students", "tabStudents"], ["questions", "tabQuestions"], ["rounds", "tabRounds"], ["refs", "tabRefs"]].forEach(function (t) {
       $(t[0] + "Tab").hidden = t[0] !== name;
       $(t[1]).className = t[0] === name ? "" : "alt";
     });
     if (name === "questions") loadBank();
     if (name === "rounds") loadRounds();
     if (name === "results") loadResults();
+    if (name === "refs") loadRefs();
   }
   $("tabStudents").onclick = function () { tab("students"); };
   $("tabQuestions").onclick = function () { tab("questions"); };
   $("tabRounds").onclick = function () { tab("rounds"); };
   $("tabResults").onclick = function () { tab("results"); };
+  $("tabRefs").onclick = function () { tab("refs"); };
+
+  // ---------- Referrals tab ----------
+  var refRows = [];
+  function loadRefs() {
+    return load().then(function () { return call({ action: "referrals" }); }).then(function (d) {
+      var by = {}; d.items.forEach(function (r) { by[r.participant_id] = r; });
+      // one line per phone number: the paid record if there is one, else the latest try
+      var one = {};
+      people.forEach(function (p) {
+        if (!one[p.phone] || (one[p.phone].status === "pending" && p.status !== "pending")) one[p.phone] = p;
+      });
+      var names = { aet_group: "AET WhatsApp group", channel: "Channel", faculty_group: "Faculty/department group", friend: "A friend" };
+      var groups = {};
+      refRows = Object.keys(one).map(function (k) {
+        var p = one[k], r = by[p.id], label = "No answer";
+        if (r) {
+          label = names[r.source];
+          if (r.source === "channel") label += ": " + (r.channel || "name not given");
+          if (r.source === "faculty_group") label += ": " + p.faculty.trim();
+        }
+        var key = label.toLowerCase();
+        var g = groups[key] || (groups[key] = { label: label, paid: 0, unpaid: 0 });
+        g[p.status === "pending" ? "unpaid" : "paid"]++;
+        return { source: label, via_link: r && r.via_link ? "yes" : "", reg_no: p.reg_no, full_name: p.full_name,
+          department: p.department, faculty: p.faculty, status: p.status === "pending" ? "unpaid" : "paid" };
+      });
+      var list = $("f_list"); list.textContent = "";
+      Object.keys(groups).map(function (k) { return groups[k]; })
+        .sort(function (a, b) { return b.paid - a.paid || b.unpaid - a.unpaid; })
+        .forEach(function (g) {
+          var row = el("div", "", "q");
+          row.append(el("strong", g.label), el("div", g.paid + " paid · " + g.unpaid + " unpaid", "muted"));
+          list.append(row);
+        });
+      $("f_note").textContent = refRows.length ? "Reward partners on paid only." : "No registrations yet.";
+    }).catch(fail);
+  }
+  $("f_refresh").onclick = loadRefs;
+  $("f_csv").onclick = function () {
+    var cols = ["source", "via_link", "status", "reg_no", "full_name", "department", "faculty"];
+    var cell = function (v) { v = String(v || ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var rows = [cols.join(",")].concat(refRows.map(function (p) { return cols.map(function (c) { return cell(p[c]); }).join(","); }));
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+    a.download = "challenge-referrals.csv"; a.click();
+  };
   Q("add").onclick = function () { openQuestion(null); };
   Q("cancel").onclick = function () { Q("editor").hidden = true; };
   Q("bulk").onclick = function () { Q("importer").hidden = false; Q("importer").scrollIntoView(); };
