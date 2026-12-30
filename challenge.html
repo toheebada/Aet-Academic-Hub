@@ -20,84 +20,26 @@
 .fnote figcaption b{display:block;font-size:14px;color:var(--navy)}.fnote figcaption span{font-size:12px;color:var(--muted)}
 .fnote blockquote{grid-column:1/-1;margin:0;font-size:14px;line-height:1.5}
 @media(min-width:640px){.fphoto{grid-row:1/3;width:96px;height:118px;align-self:start}.fnote figcaption{grid-row:2}.fnote blockquote{grid-column:2;grid-row:1}}
-
-.crests{display:flex;flex:none}
-.brand .crests img{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:contain;border:2px solid var(--gold)}
-.brand .crests img+img{margin-left:-8px;padding:2px}
-@media (max-width:420px){.brand b{font-size:13.5px}.brand small{display:none}}
-@keyframes pulse{50%{opacity:.35}}
-/* ---------- new hero (Season One redesign) ---------- */
-.hero.hero2{position:relative;overflow:hidden;padding:28px 0 0;isolation:isolate}
-.hero.hero2::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle,transparent 6px,rgba(255,255,255,.09) 6px,rgba(255,255,255,.09) 7.5px,transparent 7.5px);background-size:30px 30px;-webkit-mask-image:radial-gradient(ellipse at 85% 10%,#000 0%,transparent 70%);mask-image:radial-gradient(ellipse at 85% 10%,#000 0%,transparent 70%)}
-.hero.hero2::after{content:"";position:absolute;z-index:-1;top:-160px;right:-20%;width:520px;height:520px;border-radius:50%;background:rgba(255,207,31,.2);filter:blur(64px)}
-.hero.hero2 .wrap{gap:40px;padding-bottom:56px}
-.hero2 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--paper)}
-.hero2 .pill i{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse 1.6s infinite}
-.hero.hero2 h1{font-size:42px;line-height:1.05;font-weight:800;margin:20px 0 0}
-.hero.hero2 h1 .shine{position:relative;display:inline-block;color:var(--gold)}
-.hero2 h1 .shine svg{position:absolute;left:0;bottom:-8px;width:100%;height:12px}
-.hero.hero2 .lead{margin-top:24px;font-size:16px;line-height:1.6;max-width:560px}
-.hero2 .hero-btns{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:28px}
-.hero2 .hero-btns .btn{min-height:56px;border-radius:16px;font-size:16px;padding:0 24px}
-.hero2 .hero-btns .btn.gold{font-family:var(--head);box-shadow:0 14px 30px -12px rgba(255,207,31,.6)}
-.hero2 .hero-link{margin-top:16px;padding:0;background:none;border:0;cursor:pointer;font-size:14px;font-weight:500;color:#c9cdf0;text-decoration:underline;text-underline-offset:4px}
-.hero2 .hero-link:hover{color:var(--gold)}
-.hero2 .ticks{list-style:none;margin:32px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
-.hero2 .ticks li{display:flex;align-items:center;gap:8px}
-.hero2 .ticks li::before{content:"✓";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:12px;font-weight:800}
-
-.hero2 .slip-wrap{position:relative;width:100%;max-width:448px;margin:0 auto}
-.hero2 .slip-wrap::before{content:"";position:absolute;inset:0;border-radius:24px;background:var(--gold);transform:rotate(-3deg)}
-.hero2 .slip{position:relative;border-radius:24px;box-shadow:0 30px 70px -20px rgba(3,5,40,.6)}
-.hero2 .slip h2{color:var(--navy)}
-.hero2 .live{background:var(--ok-bg);padding:4px 10px;border-radius:999px}
-.hero2 .fee{align-items:flex-end}
-.hero2 .fee span{line-height:1.4}
-.hero2 .fee b{font-size:36px;line-height:1;font-weight:800}
-.hero2 .podium2{background:var(--bg);border-radius:16px;padding:16px;margin-top:8px}
-.hero2 .podium2-head{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.hero2 .podium2 ol{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;text-align:center}
-.hero2 .podium2 li b{display:block;font-family:var(--head);font-size:14px;color:var(--navy);margin-bottom:6px}
-.hero2 .podium2 li span{display:grid;place-items:center;border-radius:8px 8px 0 0;font-family:var(--head);font-size:14px;font-weight:700;background:var(--navy-2);color:var(--paper)}
-.hero2 .podium2 .p1{height:96px;background:var(--gold);color:var(--navy)}
-.hero2 .podium2 .p2{height:64px}
-.hero2 .podium2 .p3{height:44px}
-.hero2 .podium2 p{margin-top:12px;font-size:12px;color:var(--muted)}
-.hero2 .podium2 p b{color:var(--navy)}
-
-.hero2 .course-strip{list-style:none;margin:0;padding:16px 18px;display:flex;gap:8px;overflow-x:auto;background:rgba(5,7,50,.6);border-top:1px solid rgba(255,255,255,.1)}
-.hero2 .course-strip li{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.15);font-size:14px;color:#c9cdf0}
-.hero2 .course-strip b{font-family:var(--head);color:var(--gold)}
-
-@media (min-width:640px){
-  .hero.hero2 h1{font-size:60px}
-  .hero.hero2 .lead{font-size:18px}
-  .hero2 .hero-btns{flex-direction:row}
-  .hero2 .ticks{flex-direction:row;flex-wrap:wrap;gap:8px 24px}
-}
-@media (min-width:880px){
-  .hero.hero2{padding-top:56px}
-  .hero.hero2::after{right:5%}
-  .hero.hero2 .wrap{gap:64px;padding-bottom:96px}
-  .hero.hero2 h1{font-size:68px}
-  .hero.hero2 .wrap>.slip-wrap{flex:none;width:420px;transform:rotate(2deg)}
-  .hero2 .slip-wrap::before{transform:rotate(-6deg)}
-  .hero2 .course-strip{justify-content:space-between;max-width:1120px;margin:0 auto;background:none;border-top:1px solid rgba(255,255,255,.1)}
-}
-
-.hero.hero2 .wrap{gap:24px;padding-bottom:36px}
-.hero.hero2 h1{font-size:clamp(34px,10vw,42px)}
-.hero2 .lead{margin-top:18px!important}
-.hero2 .slip .btn.block{width:100%;margin-top:14px;min-height:54px;font-size:16px}
-.hero2 .hero-more{display:flex;flex-direction:column;align-items:center}
-.hero2 .hero-more .hero-btns{margin-top:0;align-self:stretch}
-.hero2 .ticks{margin-top:20px;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-size:13px}
-.hero2 .fee b{font-size:30px}
-.hero2 .podium2{padding:12px 14px}
-.hero2 .podium2 ol{margin-top:8px}
-.hero2 .podium2 .p1{height:60px}.hero2 .podium2 .p2{height:44px}.hero2 .podium2 .p3{height:32px}
-@media (min-width:880px){.hero.hero2 .wrap{display:grid;grid-template-columns:1fr 420px;grid-template-areas:"a c" "b c";grid-template-rows:auto 1fr;align-items:start;gap:28px 64px}.hero2 .intro-hero{grid-area:a}.hero2 .hero-more{grid-area:b;align-items:flex-start}.hero2 .ticks{justify-content:flex-start}.hero2 .slip-wrap{grid-area:c}}
 @media (max-width:640px){.brand small{display:block!important;white-space:normal;font-size:11px;line-height:1.3;margin-top:2px;text-transform:none;letter-spacing:0}#topRegister{display:none!important}}
+/* hero */
+.hero.h2x{position:relative;overflow:hidden;padding:26px 0 30px;background:radial-gradient(120% 60% at 50% 0,#232aa0 0,var(--navy) 62%)}
+.hero.h2x::before{content:"";position:absolute;left:50%;top:-250px;width:620px;height:620px;transform:translateX(-50%);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 46px,rgba(255,207,31,.11) 46px 47px);pointer-events:none}
+.h2x .wrap{position:relative;gap:18px}
+.h2x .intro-hero{text-align:center}
+.h2x h1{font-size:clamp(31px,9vw,46px);margin:14px 0 10px}
+.h2x .intro-hero h1::after{content:"";display:block;width:56px;height:4px;border-radius:4px;background:var(--gold);margin:14px auto 0}
+.h2x .slip-bottom .prize-row:first-child{border-top:0;padding-top:0}
+.h2x .lead{margin:0 auto;font-size:15.5px}
+.h2x .slip{text-align:center;box-shadow:0 22px 44px rgba(2,3,30,.45)}
+.h2x .slip-label{justify-content:center;gap:8px}
+.h2x .slip .btn.block{width:100%;margin-top:14px;min-height:52px}
+.h2x .slip .prize-row{text-align:left}
+.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.facts li{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);border-radius:14px;padding:10px 4px;text-align:center;font-size:12px;color:#c9cdf0}
+.facts b{display:block;font-family:var(--head);font-size:22px;color:var(--gold)}
+.h2x .hero-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.h2x .hero-btns .btn{width:100%;padding-left:6px;padding-right:6px;font-size:13px;text-align:center}
+@media (min-width:860px){.h2x .wrap{display:flex;flex-direction:column;align-items:center}.h2x .slip,.h2x .facts,.h2x .hero-btns{width:460px}}
 </style>
 </head>
 <body>
@@ -116,14 +58,14 @@
 
 <main>
 <div id="home">
-  <section class="hero hero2">
+  <section class="hero h2x">
     <div class="wrap">
       <div class="intro-hero">
         <span class="pill"><i></i> Season One · FUTMINNA 100L</span>
-        <h1>Your first year.<br>Your chance to <span class="shine">shine.<svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9C30 3 80 2 118 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span></h1>
+        <h1>Your first year.<br><span>Your chance<br>to shine.</span></h1>
         <p class="lead">Practise under real timing before your e-test, and see where you stand.</p>
       </div>
-      <div class="slip-wrap">
+
       <aside class="slip" aria-labelledby="state">
         <div class="slip-top">
           <div class="slip-label"><span>Registration</span><span class="live" id="liveTag" hidden>Open</span></div>
@@ -134,21 +76,15 @@
         </div>
         <div class="tear" aria-hidden="true"></div>
         <div class="slip-bottom">
-          <div class="fee"><span>One-time fee<br>any 3 to 5 courses</span><b>₦500</b></div>
-          <div class="podium2">
-            <div class="podium2-head">Overall prizes</div>
-            <ol><li><b>₦7,000</b><span class="p2">2nd</span></li><li><b>₦10,000</b><span class="p1">1st</span></li><li><b>₦5,000</b><span class="p3">3rd</span></li></ol>
-            <p>Take all five to compete. Plus <b>₦2,000</b> for each course champion.</p>
-          </div>
+          <div class="prize-row"><div>Overall prizes<small>Take all five courses</small></div><b>₦10k · ₦7k · ₦5k</b></div>
+          <div class="prize-row"><div>Course prizes<small>One for each course</small></div><b>₦2,000 each</b></div>
         </div>
       </aside>
-      </div>
-      <div class="hero-more">
-        <div class="hero-btns">
-          <a class="btn ghost" data-page="challenge-test" href="challenge-test.html">Already registered? Log in</a>
-        </div>
-        <button class="hero-link" id="goRecover" type="button">Already paid? Check your number</button>
-        <ul class="ticks"><li>Course-specific test windows</li><li>One attempt per course</li><li>No negative marking</li></ul>
+
+      <ul class="facts"><li><b>5</b>courses</li><li><b>1</b>attempt each</li><li><b>0</b>negative marking</li></ul>
+      <div class="hero-btns">
+        <a class="btn ghost" data-page="challenge-test" href="challenge-test.html">Student log in</a>
+        <button class="btn ghost" id="goRecover" type="button">Paid? Get your number</button>
       </div>
     </div>
   </section>
