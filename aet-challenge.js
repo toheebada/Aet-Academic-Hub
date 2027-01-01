@@ -12,26 +12,27 @@
     var box = document.createElement("div");
     box.id = "aet-challenge";
     box.innerHTML = '<style>' +
-      '#aet-challenge{background:#f5f7fb;padding:12px 14px}' +
-      '#aet-challenge a{max-width:760px;margin:0 auto;display:flex;background:#fff;border-radius:16px;overflow:hidden;color:#11152b;text-decoration:none;border:1px solid #e4e7f0;box-shadow:0 8px 22px rgba(8,11,99,.12);line-height:1.35}' +
-      '#aet-challenge .stub{flex:none;width:86px;background:#080b63;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:3px dashed #ffd21c;text-align:center}' +
-      '#aet-challenge .stub b{font-size:30px;line-height:1;color:#ffd21c}#aet-challenge .stub span{font-size:11px;margin-top:5px}' +
-      '#aet-challenge .body{flex:1;min-width:0;padding:12px 14px}' +
-      '#aet-challenge .kick{font-size:10px;font-weight:700;letter-spacing:.09em;color:#80600a;text-transform:uppercase}' +
-      '#aet-challenge strong{display:block;font-size:17px;color:#080b63;margin:3px 0 2px}' +
-      '#aet-challenge .sub{font-size:12px;color:#626880}' +
-      '#aet-challenge .go{display:inline-block;margin-top:9px;background:#ffd21c;color:#080b63;font-weight:700;font-size:13px;border-radius:9px;padding:8px 16px}' +
+      '#aet-challenge{background:#f5f7fb;padding:18px 12px}' +
+      '#aet-challenge a{display:block;max-width:760px;margin:0 auto;padding:20px 18px;border-radius:20px;text-decoration:none;color:#11152b;line-height:1.35;background:#fff;border:1px solid #e4e7f0;border-top:6px solid #ffcf1f;box-shadow:0 12px 28px rgba(8,11,99,.14)}' +
+      '#aet-challenge .top{display:flex;justify-content:space-between;align-items:center;gap:8px}' +
+      '#aet-challenge .tag{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#80600a}' +
+      '#aet-challenge .left{font-size:11px;font-weight:700;color:#0a0d5c;background:#fff2b8;border-radius:20px;padding:6px 10px;white-space:nowrap}' +
+      '#aet-challenge strong{display:block;font-size:26px;line-height:1.18;margin:12px 0 8px;color:#0a0d5c}' +
+      '#aet-challenge .sub{font-size:14px;color:#545b7a}' +
+      '#aet-challenge .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 16px}#aet-challenge .chips i{font-style:normal;font-size:11px;font-weight:700;color:#0a0d5c;background:#eef0fb;border-radius:8px;padding:6px 9px}' +
+      '#aet-challenge .go{display:block;text-align:center;background:#0a0d5c;color:#fff;font-weight:800;font-size:16px;border-radius:12px;padding:14px}' +
+      '#aet-challenge .fee{display:block;text-align:center;font-size:12px;color:#697093;margin-top:9px}' +
       '#aet-challenge a:focus-visible{outline:3px solid #d9a800}' +
-      '</style><a><div class="stub"><b></b><span></span></div><div class="body">' +
-      '<div class="kick">AET 100L E-Test Challenge</div><strong></strong><div class="sub"></div><span class="go"></span></div></a>';
+      '</style><a><span class="top"><span class="tag">AET 100L E-Test</span><span class="left"></span></span><strong></strong>' +
+      '<div class="sub"></div><div class="chips"><i>MTH101</i><i>PHY101</i><i>CHM101</i><i>BIO101</i><i>GST111</i></div><span class="go"></span>' +
+      (open ? '<span class="fee">\u20A6500 once for all your courses</span>' : '') + '</a>';
     var q = function (sel) { return box.querySelector(sel); };
     q("a").href = href;
-    q(".stub b").textContent = open ? days : "ON";
-    q(".stub span").textContent = open ? (days === 1 ? "day left" : "days left") : "now";
-    q("strong").textContent = open ? "Can you top your course?" : "Your test is waiting";
-    q(".sub").textContent = open ? "5 courses · ₦500 once · Awards for course champions" : "Registered students, log in and take it.";
-    q(".go").textContent = open ? "Register now →" : "Log in →";
-    hero.parentNode.insertBefore(box, hero);
+    q(".left").textContent = open ? (days === 1 ? "Closes today" : "Closes in " + days + " days") : "Tests on";
+    q("strong").textContent = open ? "Meet your E-test before it meets you" : "Your test is waiting";
+    q(".sub").textContent = open ? "Sit a timed practice test in your courses, then see your score and corrections." : "Registered students, log in and take it.";
+    q(".go").textContent = open ? "Register now \u2192" : "Log in \u2192";
+    hero.parentNode.insertBefore(box, hero.nextSibling);
     // a menu link too, so students can find it from anywhere on the page
     ["#mobile-nav", "header nav:not(#mobile-nav)"].forEach(function (sel) {
       var nav = document.querySelector(sel);
